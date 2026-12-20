@@ -1,14 +1,16 @@
-### A simple web application to learn English/Ukrainian words
+# Words Coach
 
----
+A simple web application to learn English/Ukrainian words.
 
-- simple auth and adding words (word sets are available)
-- interactive learning process
-- following the progress
+> **About this project:** My first web app — handcrafted in 2022 before AI coding agents, built with React and Django REST Framework (deployment migrated to Fly.io in 2026). Some choices are quirks of a first build, preserved as-is.
 
-To start using the app, just follow the link: **[words-coach-app.fly.dev](https://words-coach-app.fly.dev/)**
+- Simple auth and adding words (word sets are available)
+- Interactive learning process
+- Following your progress
 
-Deployment is on Fly.io: React and Django share one app, with PostgreSQL on a private Fly database app. See [deployment instructions](deploy/README.md) and the [Fly sleep audit](deploy/FLY_AUDIT.md).
+Try the live app: **[words-coach-app.fly.dev](https://words-coach-app.fly.dev/)** *(hosted on Fly.io with auto-sleep, so the first visit may take a few seconds to wake up)*.
+
+Deployment is on Fly.io: React and Django share one app, with PostgreSQL on a private Fly database app. See [deployment instructions](deploy/README.md).
 
 ### Screenshots
 

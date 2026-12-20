@@ -64,7 +64,7 @@ Restore any old backup into a separate database first, verify it, then change `D
 
 ## Validation and maintenance
 
-The runtime retains the legacy Django/auth dependency versions and uses compatible Python 3.10; this migration is not a dependency/security upgrade. Plan a supported Django/Python upgrade separately. The user's pre-existing edits to `backend/requirements/base.txt` are preserved.
+The runtime retains the legacy Django/auth dependency versions and uses compatible Python 3.10; this migration is not a dependency/security upgrade. Plan a supported Django/Python upgrade separately.
 
 Verified the built image with all 12 API tests, clean migrations, local signup/login/dictionary writes, local HTTP smoke checks, and the same HTTP smoke checks over the public Fly URL. Observed the web machine stop automatically and wake for a request. Also stopped the new database and verified that a public request woke both the app and database.
 
