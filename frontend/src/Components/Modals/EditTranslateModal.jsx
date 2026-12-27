@@ -1,25 +1,8 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useForm } from "react-hook-form";
+import { useFormValidation } from "../../Hooks";
+import { validateExpression } from "../../Utils/validators";
 import { Button, Modal } from "../Common";
 import { ValidationIcon } from "../Common/Icons";
 import { capitalizeFirstLetter } from "../Common/utils";
-
-import * as yup from "yup";
-
-const schema = yup
-  .object({
-    expression: yup
-      .string()
-      .min(2, "must be at least 2 characters long")
-      .max(15, "an expression is too long")
-      .matches(/^([^\s]*[\s]?[^\s]*){0,2}$/, {
-        message: "too many words in the expression",
-      })
-      .matches(/^[а-яА-Яa-zA-Z\sіІїЇєЄ`']+$/, {
-        message: "only letters are allowed",
-      }),
-  })
-  .required();
 
 const EditTranslateModal = ({
   show,
@@ -28,14 +11,8 @@ const EditTranslateModal = ({
   setTranslatedWord,
   language,
 }) => {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm({
-    resolver: yupResolver(schema),
-  });
+  const { values, errors, handleChange, handleSubmit, reset } =
+    useFormValidation({ expression: "" }, validateExpression);
 
   let wordKey;
   if (language === "EN") {
@@ -60,14 +37,16 @@ const EditTranslateModal = ({
         <input
           className={errors.expression ? "error" : ""}
           type="text"
+          name="expression"
           placeholder="Your translation"
-          {...register("expression")}
+          value={values.expression}
+          onChange={handleChange}
         />
       </form>
       <div className="modal--validation-wrapper">
         {errors.expression && (
           <div className="flex">
-            <ValidationIcon /> {errors.expression?.message}
+            <ValidationIcon /> {errors.expression}
           </div>
         )}
       </div>
@@ -77,8 +56,7 @@ const EditTranslateModal = ({
           type="submit"
           btnType="lg-modal"
           raised
-          onClick={handleSubmit(onSubmit)}
-          disabled={errors.expression}
+          disabled={Boolean(errors.expression)}
         >
           Apply
         </Button>

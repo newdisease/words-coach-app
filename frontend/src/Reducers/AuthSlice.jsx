@@ -1,16 +1,16 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+import { api, setAuthToken } from "../Services/api";
 
 export const INC = "inc";
 export const DEC = "dec";
 
 const reHydrateState = () => {
-  if (localStorage.getItem("authTokens") !== null) {
-    axios.defaults.headers.common["Authorization"] =
-      "Token " + localStorage.getItem("authTokens");
+  const token = localStorage.getItem("authTokens");
+  if (token !== null) {
+    setAuthToken(token);
     return {
       isAuthenticated: true,
-      token: localStorage.getItem("authTokens"),
+      token,
       user: {},
     };
   }
@@ -24,8 +24,7 @@ const reHydrateState = () => {
 export const fetchUserInfo = createAsyncThunk(
   "user/fetchUserInfo",
   async () => {
-    const response = await axios.get("/accounts/user/");
-    return response.data;
+    return api.get("/accounts/user/");
   }
 );
 
@@ -88,6 +87,7 @@ export const UserReducer = createSlice({
       state.token = "";
       state.isAuthenticated = false;
       state.user = {};
+      setAuthToken(null);
       localStorage.removeItem("authTokens");
     },
   },

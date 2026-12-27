@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useAxios } from "../../Hooks";
+import { useApi } from "../../Hooks";
 import {
   changeCountOfWordsInDictionary,
   changeCountOfWordsInProgress,
@@ -14,7 +14,7 @@ import "./DictionaryList.scss";
 
 const SeacrhDictionaryWords = ({ setSearchWords }) => {
   const [output, setOutput] = useState("");
-  const { request, error, clearError } = useAxios();
+  const { request, error, clearError } = useApi();
 
   useEffect(() => {
     const getData = setTimeout(() => {
@@ -47,7 +47,7 @@ const DictionaryList = ({ user }) => {
   const [offset, setOffset] = useState(0);
   const { addedWords } = useSelector((state) => state.dict);
   const wordsInDictionary = user.words_in_dictionary;
-  const { request, isLoading, error, clearError } = useAxios();
+  const { request, isLoading, error, clearError } = useApi();
 
   const dispatch = useDispatch();
 

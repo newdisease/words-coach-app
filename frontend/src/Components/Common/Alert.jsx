@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button } from '../Common';
 import { CloseIcon } from './Icons';
-import classNames from 'classnames';
 import './Alert.scss';
 
 
@@ -26,7 +25,7 @@ const Alert = ({ message, timer = 5000 }) => {
   if (!isShow) return null;
 
   return (
-    <div className={classNames('alert')}>
+    <div className='alert'>
       <div className='alert--content flex flex-j-b'>
         <div className='alert--message'>{message}</div>
         <div className='alert--close'>

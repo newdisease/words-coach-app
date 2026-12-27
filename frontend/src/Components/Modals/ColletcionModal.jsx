@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import { useAxios } from "../../Hooks";
+import { useApi } from "../../Hooks";
 import { addWordsFromCollection } from "../../Reducers/AuthSlice";
 import {
   dictSetWord,
@@ -14,7 +14,7 @@ const CollectionModal = ({ show, onHide, setErrorMsgs }) => {
   const [collections, setCollections] = useState([]);
   const [selectedCollection, setSelectedCollection] = useState([]);
   const [loadedCollections, setLoadedCollections] = useState([]);
-  const { request, isLoading } = useAxios();
+  const { request, isLoading } = useApi();
   const dispatch = useDispatch();
 
   useEffect(() => {

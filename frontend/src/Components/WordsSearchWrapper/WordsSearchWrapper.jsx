@@ -1,12 +1,6 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-// import { createSpeechlySpeechRecognition } from "@speechly/speech-recognition-polyfill";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
-import SpeechRecognition, {
-  useSpeechRecognition,
-} from "react-speech-recognition";
-import { useAxios } from "../../Hooks";
+import { useApi, useFormValidation, useSpeechRecognition } from "../../Hooks";
 import {
   changeCountOfWordsInDictionary,
   changeCountOfWordsInProgress,
@@ -14,6 +8,7 @@ import {
 } from "../../Reducers/AuthSlice";
 import { dictSetWord } from "../../Reducers/DictSlice";
 import { textToSpeech } from "../../Services/TextToSpeech";
+import { validateExpression } from "../../Utils/validators";
 import { Alert, Button, Spinner, Title } from "../Common";
 import {
   AddDictionaryIcon,
@@ -23,11 +18,9 @@ import {
   VolumeUpIcon,
   WrongIcon,
 } from "../Common/Icons";
-import { capitalizeFirstLetter } from "../Common/utils";
+import { capitalizeFirstLetter, joinClasses } from "../Common/utils";
 import VoicePlug from "./VoicePlug";
-import { WordsSearchFormValidatorsSchema as schema } from "./WordsSearchFormValidators";
 
-import classnames from "classnames";
 import "./WordsSearchWrapper.scss";
 
 const STATE_SUCCESS = "success";
@@ -36,11 +29,6 @@ const STATE_LOADING = "loading";
 const STATE_VOICE = "voice";
 
 const LazyEditTranslate = lazy(() => import("../Modals/EditTranslateModal"));
-
-// // Speechly API for speech recognition polyfill
-// const appId = process.env.REACT_APP_SPEECHLY_ID;
-// const SpeechlySpeechRecognition = createSpeechlySpeechRecognition(appId);
-// SpeechRecognition.applyPolyfill(SpeechlySpeechRecognition);
 
 const AddToDictionaryButton = ({
   buttonAddState,
@@ -71,7 +59,7 @@ const AddToDictionaryButton = ({
     <>
       <div className="add-word-icon-wrap flex">
         <Button
-          className={classnames("icon-dark-blue add-word-button", renderClass)}
+          className={joinClasses("icon-dark-blue add-word-button", renderClass)}
           btnType="circle"
           disabled={!isAuthenticated || buttonAddState}
           onClick={addWordToDB}
@@ -94,21 +82,16 @@ const WordsSearchForm = ({
   titleState,
 }) => {
   const [prevState, setPrevState] = useState(null);
-  const {
-    register,
-    setValue,
-    formState: { errors },
-    handleSubmit,
-    reset,
-  } = useForm({
-    resolver: yupResolver(schema),
-  });
+  const { values, errors, handleChange, setFieldValue, handleSubmit, reset } =
+    useFormValidation({ expression: "" }, validateExpression);
   const {
     transcript,
     resetTranscript,
     listening,
     isMicrophoneAvailable,
     browserSupportsSpeechRecognition,
+    startListening,
+    stopListening,
   } = useSpeechRecognition();
 
   useEffect(() => {
@@ -118,7 +101,7 @@ const WordsSearchForm = ({
 
   useEffect(() => {
     if (!listening) {
-      SpeechRecognition.stopListening();
+      stopListening();
       setTitleState(prevState);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -126,19 +109,18 @@ const WordsSearchForm = ({
 
   useEffect(() => {
     if (transcript) {
-      setValue("expression", transcript.toLowerCase());
+      setFieldValue("expression", transcript.toLowerCase());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transcript]);
 
   const handleOnClikOrTapStart = () => {
-    setPrevState(titleState);
-    if (browserSupportsSpeechRecognition) {
+    if (browserSupportsSpeechRecognition && !listening) {
+      setPrevState(titleState);
       resetTranscript();
-      setTitleState(STATE_VOICE);
-      SpeechRecognition.startListening({
-        language: "en-US",
-      });
+      if (startListening({ language: "en-US" })) {
+        setTitleState(STATE_VOICE);
+      }
     }
   };
 
@@ -149,13 +131,13 @@ const WordsSearchForm = ({
           <input
             maxLength={16}
             type="text"
+            name="expression"
             placeholder="Add a word..."
-            {...register("expression")}
+            value={values.expression}
+            onChange={handleChange}
           />
           <Button
-            className={classnames("voice-btn", {
-              active: listening,
-            })}
+            className={joinClasses("voice-btn", listening && "active")}
             btnType="icon"
             onMouseDown={handleOnClikOrTapStart}
             onTouchStart={handleOnClikOrTapStart}
@@ -171,16 +153,12 @@ const WordsSearchForm = ({
         <Button
           className="translate"
           type="submit"
-          disabled={errors.expression}
+          disabled={Boolean(errors.expression)}
         >
           <TranslateIcon />
         </Button>
       </div>
-      {
-        <p className="validation-msg">
-          {errors.expression && errors.expression.message}
-        </p>
-      }
+      <p className="validation-msg">{errors.expression}</p>
     </form>
   );
 };
@@ -194,7 +172,7 @@ const WordsSearchWrapper = () => {
 
   const { isAuthenticated } = useSelector((state) => state.user);
   const dispatch = useDispatch();
-  const { request } = useAxios();
+  const { request } = useApi();
 
   const { language, ukWord, enWord } = translatedWord || {};
 

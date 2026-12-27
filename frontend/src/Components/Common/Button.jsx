@@ -1,5 +1,5 @@
-import classNames from "classnames";
 import { useNavigate } from "react-router-dom";
+import { joinClasses } from "./utils";
 import "./Button.scss";
 
 const Button = ({
@@ -19,11 +19,13 @@ const Button = ({
   return (
     <button
       onClick={linkTo ? () => navigate(linkTo) : onClick}
-      className={classNames("button", className, {
-        "button-raised": raised,
-        "button-outline": outline,
-        [`button--${btnType}`]: btnType,
-      })}
+      className={joinClasses(
+        "button",
+        className,
+        raised && "button-raised",
+        outline && "button-outline",
+        btnType && `button--${btnType}`
+      )}
       type={type}
       {...props}
     >

@@ -1,4 +1,4 @@
-import axios from "axios";
+import { api, setAuthToken } from "../../Services/api";
 import { store } from "../../Store";
 import {
   loginSetToken,
@@ -7,19 +7,20 @@ import {
 } from "../../Reducers/AuthSlice";
 
 const login = (email, password) =>
-  axios
+  api
     .post("accounts/login/", { email, password })
-    .then((response) => {
-      const token = response.data["key"];
+    .then((data) => {
+      const token = data.key;
       store.dispatch(loginSetToken(token));
       localStorage.setItem("authTokens", token);
-      axios.defaults.headers.common["Authorization"] = "Token " + token;
-      axios
+      setAuthToken(token);
+      api
         .get("accounts/user/")
-        .then((response) => {
-          store.dispatch(loginSetUser(response.data));
+        .then((userData) => {
+          store.dispatch(loginSetUser(userData));
         })
         .catch((error) => {
+          setAuthToken(null);
           store.dispatch(loginUnsetUser());
           localStorage.removeItem("authTokens");
           throw error;

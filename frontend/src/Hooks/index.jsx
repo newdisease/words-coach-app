@@ -1,3 +1,5 @@
-import { useAxios } from "./useAxios";
+import { useApi } from "./useApi";
+import { useFormValidation } from "./useFormValidation";
+import { useSpeechRecognition } from "./useSpeechRecognition";
 
-export { useAxios };
+export { useApi, useFormValidation, useSpeechRecognition };

@@ -1,36 +1,17 @@
-import { yupResolver } from "@hookform/resolvers/yup";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useFormValidation } from "../../Hooks";
+import { validateLogin } from "../../Utils/validators";
 import GoogleAuth from "../Auth/GoogleAuth";
 import login from "../Auth/Login";
 import { Button, Modal } from "../Common";
 import { ValidationIcon } from "../Common/Icons";
 
-import * as yup from "yup";
-
-const schema = yup
-  .object({
-    email: yup.string().email("email address must be valid").required(),
-    password: yup
-      .string()
-      .min(8, "the password is too short")
-      .max(15)
-      .required(),
-  })
-  .required();
-
 const LoginModal = ({ show, onHide, onRegistrationClick }) => {
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm({
-    resolver: yupResolver(schema),
-  });
-  const setOfErrors = Object.values(errors);
+  const { values, errors, handleChange, handleSubmit, reset } =
+    useFormValidation({ email: "", password: "" }, validateLogin);
+  const firstValidationError = Object.values(errors)[0];
 
   const onSubmit = ({ email, password }) => {
     setError(null);
@@ -55,28 +36,35 @@ const LoginModal = ({ show, onHide, onRegistrationClick }) => {
           onSubmit={handleSubmit(onSubmit)}
           id="signup-form"
           disabled={isLoading}
+          noValidate
         >
           <input
             className={error || errors.email ? "error" : ""}
             type="email"
+            name="email"
+            autoComplete="email"
             placeholder="Email"
-            {...register("email")}
+            value={values.email}
+            onChange={handleChange}
             onFocus={() => setError(null)}
             onBlur={() => setError(null)}
           />
           <input
             className={error || errors.password ? "error" : ""}
             type="password"
+            name="password"
+            autoComplete="current-password"
             placeholder="Password"
-            {...register("password")}
+            value={values.password}
+            onChange={handleChange}
             onFocus={() => setError(null)}
             onBlur={() => setError(null)}
           />
         </form>
         <div className="modal--validation-wrapper">
-          {setOfErrors[0]?.message && (
+          {firstValidationError && (
             <div className="flex">
-              <ValidationIcon /> {setOfErrors[0]?.message}
+              <ValidationIcon /> {firstValidationError}
             </div>
           )}
           {error && (
@@ -93,8 +81,7 @@ const LoginModal = ({ show, onHide, onRegistrationClick }) => {
           type="submit"
           btnType="lg-modal"
           raised
-          onClick={handleSubmit(onSubmit)}
-          disabled={isLoading || setOfErrors.length > 0 || error}
+          disabled={isLoading || Boolean(firstValidationError) || Boolean(error)}
         >
           Log In
         </Button>
