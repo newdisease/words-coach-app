@@ -3,8 +3,12 @@ import "./Spinner.scss";
 
 const Spinner = ({ spinnerSize = "medium", label = "Loading" }) => {
   return (
-    <progress
-      className={joinClasses("loading-spinner", `loading-spinner--${spinnerSize}`)}
+    <span
+      className={joinClasses(
+        "loading-spinner",
+        `loading-spinner--${spinnerSize}`
+      )}
+      role="progressbar"
       aria-label={label}
     />
   );
