@@ -40,7 +40,7 @@ header {
     height: 50px;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     background-color: var(--color-accent);
-    left: calc(50% - 240px);
+    left: calc(50% - var(--layout-max-width) / 2);
 
     & > ul.nav {
       height: calc(100% - 5px);
