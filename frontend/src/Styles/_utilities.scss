@@ -9,3 +9,34 @@
 .flex-j-b {
   justify-content: space-between;
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: var(--z-modal-content);
+  background: var(--color-secondary);
+  color: var(--color-black);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:focus-visible {
+    top: 12px;
+    outline: 3px solid var(--color-white);
+    outline-offset: 2px;
+  }
+}

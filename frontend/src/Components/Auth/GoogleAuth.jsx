@@ -1,51 +1,39 @@
-import { useGoogleLogin } from "@react-oauth/google";
-import { api, setAuthToken } from "../../Services/api";
-import { store } from "../../Store";
+import { GoogleOAuthProvider, useGoogleLogin } from "@react-oauth/google";
+import { useAppActions } from "../../Context/AppContext";
 import { Button } from "../Common";
 import { GoogleIcon } from "../Common/Icons";
-import {
-  loginSetToken,
-  loginSetUser,
-  loginUnsetUser,
-} from "../../Reducers/AuthSlice";
 
 function GoogleAuthButton({ onHide, setError }) {
+  const { loginWithGoogle } = useAppActions();
+
   const login = useGoogleLogin({
     onSuccess: (tokenResponse) =>
-      api
-        .post("accounts/google/", {
-          access_token: tokenResponse["access_token"],
+      loginWithGoogle(tokenResponse.access_token)
+        .then(() => {
+          onHide();
         })
-        .then((data) => {
-          const token = data.key;
-          store.dispatch(loginSetToken(token));
-          localStorage.setItem("authTokens", token);
-          setAuthToken(token);
-          api
-            .get("accounts/user/")
-            .then((userData) => {
-              store.dispatch(loginSetUser(userData));
-              onHide();
-            })
-            .catch((error) => {
-              setAuthToken(null);
-              store.dispatch(loginUnsetUser());
-              localStorage.removeItem("authTokens");
-            });
-        })
-        .catch((error) => {
+        .catch(() => {
           setError("This email is already in use");
         }),
   });
 
   return (
-    <Button btnType="circle" onClick={() => login()}>
+    <Button
+      btnType="circle"
+      onClick={() => login()}
+      aria-label="Continue with Google"
+    >
       <GoogleIcon />
     </Button>
   );
 }
 
 export default function GoogleAuth(props) {
-  if (!process.env.REACT_APP_GOOGLE_CLIENT_ID) return null;
-  return <GoogleAuthButton {...props} />;
+  const clientId = process.env.REACT_APP_GOOGLE_CLIENT_ID;
+  if (!clientId) return null;
+  return (
+    <GoogleOAuthProvider clientId={clientId}>
+      <GoogleAuthButton {...props} />
+    </GoogleOAuthProvider>
+  );
 }

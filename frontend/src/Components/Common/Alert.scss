@@ -1,9 +1,9 @@
 @keyframes slideout {
   from {
-    width: 100%;
+    transform: scaleX(1);
   }
   to {
-    width: 0%;
+    transform: scaleX(0);
   }
 }
 
@@ -28,9 +28,13 @@
   position: absolute;
   bottom: 20px;
   left: 20px;
-  animation-duration: 0.5s;
-  animation-name: showalert;
-  transition: var(--transition-slow);
+  z-index: var(--z-elevated);
+  transition: opacity var(--transition-slow), transform var(--transition-slow);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation-duration: 0.5s;
+    animation-name: showalert;
+  }
 
   &.deleted {
     opacity: 0;
@@ -39,21 +43,29 @@
 
   .alert--content {
     align-items: center;
-    height: 60px;
-    padding: 0 20px;
+    min-height: 60px;
+    padding: 8px 20px;
     color: var(--color-text-dark);
   }
 
   .alert--progress {
     span.colorized-line {
-      &:before {
+      display: block;
+
+      &::before {
         content: "";
         display: block;
         height: 4px;
         background-color: var(--color-warning);
-        animation-duration: var(--sec);
-        animation-iteration-count: 1;
-        animation-name: slideout;
+        transform-origin: left center;
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation-duration: var(--sec);
+          animation-iteration-count: 1;
+          animation-name: slideout;
+          animation-timing-function: linear;
+          animation-fill-mode: forwards;
+        }
       }
     }
   }

@@ -6,7 +6,8 @@ const Title = ({
   title = "Learning words",
   subtitle = (
     <>
-      🇬🇧&nbsp;&nbsp;English <span>/</span> Ukrainian&nbsp;&nbsp;🇺🇦
+      <span aria-hidden="true">🇬🇧&nbsp;&nbsp;</span>English <span>/</span>{" "}
+      Ukrainian<span aria-hidden="true">&nbsp;&nbsp;🇺🇦</span>
     </>
   ),
   childrenComponent,
@@ -14,7 +15,7 @@ const Title = ({
   return (
     <div className={joinClasses("flex flex-j-b title-wrapper", className)}>
       <div className={joinClasses("title", !childrenComponent && "tac")}>
-        <p className="text-title">{title} </p>
+        <h1 className="text-title">{title}</h1>
         <p className="text-subtitle">{subtitle}</p>
       </div>
       {childrenComponent && (

@@ -1,70 +1,82 @@
 import { lazy, Suspense, useState } from "react";
-import { useSelector } from "react-redux";
 import { Link, useMatch } from "react-router-dom";
-import logout from "../Auth/Logout";
-
+import { useAppActions, useAppState } from "../../Context/AppContext";
 import { Button } from "../Common";
 import { DictionaryIcon, LogOutIcon, UserIcon } from "../Common/Icons";
-
 import "./Header.scss";
 
 const LazyLogin = lazy(() => import("../Modals/LoginModal"));
 const LazySignup = lazy(() => import("../Modals/SignupModal"));
 
 const Header = () => {
-  const { user, isAuthenticated } = useSelector((state) => state.user);
+  const { user, isAuthenticated } = useAppState();
+  const { logout } = useAppActions();
   const [modalAuthShow, setModalAuthShow] = useState(false);
   const [modalRegistrationShow, setModalRegistrationShow] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   const isMainPageRoute = useMatch("/");
+
+  const wordsInProgress = user.words_in_progress;
+  const dictionaryLabel = isAuthenticated
+    ? typeof wordsInProgress === "number"
+      ? `My dictionary (${wordsInProgress} words in progress)`
+      : "My dictionary"
+    : "My dictionary (log in required)";
 
   return (
     <header>
-      <ul className="nav">
-        <li>
-          <Button
-            linkTo="/dictionary"
-            disabled={!isAuthenticated}
-            btnType="bubble"
-            bubbleCount={user.words_in_progress}
-          >
-            <DictionaryIcon />
-          </Button>
-        </li>
-        <li>
-          {isMainPageRoute ? (
-            <p className="nav--logo">WCA</p>
-          ) : (
-            <Link className="nav--logo" to="/">
-              WCA
-            </Link>
-          )}
-        </li>
-        <li>
-          {!isAuthenticated ? (
+      <nav aria-label="Primary">
+        <ul className="nav">
+          <li>
             <Button
-              onClick={() => {
-                setModalAuthShow(true);
-                setExpanded(false);
-              }}
+              linkTo="/dictionary"
+              disabled={!isAuthenticated}
+              btnType="bubble"
+              bubbleCount={isAuthenticated ? wordsInProgress : undefined}
+              aria-label={dictionaryLabel}
             >
-              <UserIcon />
+              <DictionaryIcon />
             </Button>
-          ) : (
-            <Button
-              onClick={() => {
-                logout();
-                setExpanded(false);
-              }}
-              btnType="icon"
-            >
-              <LogOutIcon />
-            </Button>
-          )}
-        </li>
-      </ul>
+          </li>
+          <li>
+            {isMainPageRoute ? (
+              <span className="nav--logo" aria-label="Words Coach App">
+                WCA
+              </span>
+            ) : (
+              <Link
+                className="nav--logo"
+                to="/"
+                aria-label="Words Coach App — Home"
+              >
+                WCA
+              </Link>
+            )}
+          </li>
+          <li>
+            {!isAuthenticated ? (
+              <Button
+                btnType="icon"
+                onClick={() => setModalAuthShow(true)}
+                aria-label="Log in"
+              >
+                <UserIcon />
+              </Button>
+            ) : (
+              <Button
+                onClick={() => {
+                  logout().catch(() => {});
+                }}
+                btnType="icon"
+                aria-label="Log out"
+              >
+                <LogOutIcon />
+              </Button>
+            )}
+          </li>
+        </ul>
+      </nav>
 
-      <Suspense fallback={<span>Loading...</span>}>
+      <Suspense fallback={null}>
         {modalRegistrationShow && (
           <LazySignup
             show={modalRegistrationShow}

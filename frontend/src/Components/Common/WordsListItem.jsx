@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { textToSpeech } from "../../Services/TextToSpeech.js";
 import { Button } from "../Common";
 import { ResetIcon, TrashIcon, VolumeUpIcon } from "./Icons";
@@ -16,18 +17,30 @@ const WordsListItem = ({
   isBlue,
 }) => {
   const { id, en_word, uk_word, progress, itemTitle } = item;
+  const [isDeleting, setIsDeleting] = useState(false);
+  const deleteTimerRef = useRef(null);
 
-  const handleCardSubmit = (id) => {
-    setTimeout(() => {
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(deleteTimerRef.current);
+    };
+  }, []);
+
+  const displayName = en_word || itemTitle;
+
+  const handleDeleteClick = () => {
+    setIsDeleting(true);
+    deleteTimerRef.current = window.setTimeout(() => {
       onDeleteItem(id);
-    }, 500);
+    }, 300);
   };
 
   return (
     <li
       className={joinClasses(
         "flex flex-j-b item-wrapper",
-        isBlue && "item-wrapper-blue"
+        isBlue && "item-wrapper-blue",
+        isDeleting && "deleted"
       )}
     >
       <div className="item">
@@ -39,9 +52,10 @@ const WordsListItem = ({
                 className="voice"
                 btnType="icon"
                 onClick={() => textToSpeech(en_word)}
+                aria-label={`Pronounce ${en_word}`}
               >
                 <VolumeUpIcon />
-              </Button>{" "}
+              </Button>
             </>
           ) : (
             capitalizeFirstLetter(itemTitle)
@@ -50,28 +64,25 @@ const WordsListItem = ({
         <p className="item-content">{uk_word || "collection"}</p>
       </div>
       <div className="flex controls-wrapper">
-        {isProgress && (
-          <>
-            {progress >= 0 && (
-              <div className="flex item-progress">
-                <div className="flex item-progress-bar">
-                  {[...Array(MAX_PROGRESS)].map((item, key) => (
-                    <span
-                      className={joinClasses(
-                        "dot",
-                        key + 1 > progress && "dot-grey",
-                        progress === MAX_PROGRESS && "dot-blue"
-                      )}
-                      key={key}
-                    ></span>
-                  ))}
-                </div>
-                <p className="tac">
-                  {progress}/{MAX_PROGRESS}{" "}
-                </p>
-              </div>
-            )}
-          </>
+        {isProgress && progress >= 0 && (
+          <div className="flex item-progress">
+            <div className="flex item-progress-bar" aria-hidden="true">
+              {[...Array(MAX_PROGRESS)].map((_, key) => (
+                <span
+                  className={joinClasses(
+                    "dot",
+                    key + 1 > progress && "dot-grey",
+                    progress === MAX_PROGRESS && "dot-blue"
+                  )}
+                  key={key}
+                />
+              ))}
+            </div>
+            <p className="tac">
+              <span className="visually-hidden">Learning progress: </span>
+              {progress}/{MAX_PROGRESS}
+            </p>
+          </div>
         )}
         {onUpdateItem && (
           <Button
@@ -79,6 +90,7 @@ const WordsListItem = ({
             btnType="icon"
             onClick={() => onUpdateItem(id)}
             disabled={isLoading || progress === 0}
+            aria-label={`Reset learning progress for ${displayName}`}
           >
             <ResetIcon />
           </Button>
@@ -86,11 +98,9 @@ const WordsListItem = ({
         <Button
           className="icon-red"
           btnType="icon"
-          onClick={(e) => {
-            e.target.closest(".item-wrapper").classList.add("deleted");
-            handleCardSubmit(id);
-          }}
-          disabled={isLoading}
+          onClick={handleDeleteClick}
+          disabled={isLoading || isDeleting}
+          aria-label={`Delete ${displayName}`}
         >
           <TrashIcon />
         </Button>

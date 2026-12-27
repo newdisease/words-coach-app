@@ -1,43 +1,51 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useApi } from "../../Hooks";
+import { useEffect, useId, useState } from "react";
 import {
-  changeCountOfWordsInDictionary,
-  changeCountOfWordsInProgress,
   DEC,
   INC,
-} from "../../Reducers/AuthSlice";
-import { dictUnsetWord } from "../../Reducers/DictSlice";
+  useAppActions,
+  useAppState,
+} from "../../Context/AppContext";
+import { useApi } from "../../Hooks";
 import { Button, Spinner, WordsListItem } from "../Common";
 
 import "./DictionaryList.scss";
 
-const SeacrhDictionaryWords = ({ setSearchWords }) => {
+const SearchDictionaryWords = ({ setSearchWords }) => {
   const [output, setOutput] = useState("");
-  const { request, error, clearError } = useApi();
+  const inputId = useId();
+  const { request, clearError } = useApi();
 
   useEffect(() => {
-    const getData = setTimeout(() => {
-      if (output.length >= 1) {
+    const getData = window.setTimeout(() => {
+      if (output.trim().length >= 1) {
         clearError();
-        request("get", `/dictionary/?search=${output}`)
+        request("get", `/dictionary/?search=${encodeURIComponent(output.trim())}`)
           .then((res) => setSearchWords(res))
-          .catch(console.log(error));
+          .catch(() => {});
       } else {
         setSearchWords(null);
       }
-    }, 500);
-    return () => clearTimeout(getData);
+    }, 350);
+    return () => window.clearTimeout(getData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [output]);
 
   return (
-    <input
-      className="dict-search"
-      type="text"
-      placeholder="Search..."
-      onChange={(e) => setOutput(e.target.value)}
-    />
+    <search>
+      <label htmlFor={inputId} className="visually-hidden">
+        Search your dictionary
+      </label>
+      <input
+        id={inputId}
+        className="dict-search"
+        type="search"
+        placeholder="Search..."
+        autoComplete="off"
+        enterKeyHint="search"
+        value={output}
+        onChange={(e) => setOutput(e.target.value)}
+      />
+    </search>
   );
 };
 
@@ -45,18 +53,21 @@ const DictionaryList = ({ user }) => {
   const [dictionary, setDictionary] = useState([]);
   const [searchWords, setSearchWords] = useState(null);
   const [offset, setOffset] = useState(0);
-  const { addedWords } = useSelector((state) => state.dict);
+  const { addedWords } = useAppState();
+  const {
+    changeCountOfWordsInProgress,
+    changeCountOfWordsInDictionary,
+    dictUnsetWord,
+  } = useAppActions();
   const wordsInDictionary = user.words_in_dictionary;
-  const { request, isLoading, error, clearError } = useApi();
-
-  const dispatch = useDispatch();
+  const { request, isLoading, clearError } = useApi();
 
   const limit = 5;
 
   const onRequest = () => {
-    request("get", `/dictionary/?limit=${limit}&offset=${offset}`).then((res) =>
-      onDictionaryLoaded(res.results)
-    );
+    request("get", `/dictionary/?limit=${limit}&offset=${offset}`)
+      .then((res) => onDictionaryLoaded(res.results))
+      .catch(() => {});
   };
 
   useEffect(() => {
@@ -67,93 +78,90 @@ const DictionaryList = ({ user }) => {
 
   const onDictionaryLoaded = (newItems) => {
     setDictionary((prevDictionary) => [...prevDictionary, ...newItems]);
-    setOffset(offset + limit);
+    setOffset((prev) => prev + limit);
   };
 
   const onUpdateItem = (id) => {
-    const prevProgress = dictionary.find((item) => item.id === id).progress;
-    request("patch", `/dictionary/${id}/`, { progress: 0 }).then((res) => {
-      setDictionary(dictionary.map((item) => (item.id === id ? res : item)));
-      if (prevProgress > 2) {
-        dispatch(changeCountOfWordsInProgress(INC));
-      }
-    });
+    const target = dictionary.find((item) => item.id === id);
+    if (!target) return;
+    const prevProgress = target.progress;
+    request("patch", `/dictionary/${id}/`, { progress: 0 })
+      .then((res) => {
+        setDictionary((prev) =>
+          prev.map((item) => (item.id === id ? res : item))
+        );
+        if (prevProgress > 2) {
+          changeCountOfWordsInProgress(INC);
+        }
+      })
+      .catch(() => {});
   };
 
   const onDeleteItem = (id) => {
-    const prevProgress = dictionary.find((item) => item.id === id).progress;
+    const target = dictionary.find((item) => item.id === id);
+    if (!target) return;
+    const prevProgress = target.progress;
     request("delete", `/dictionary/${id}/`)
       .then(() => {
         const filteredDictionary = dictionary.filter((item) => item.id !== id);
         setDictionary(filteredDictionary);
-        setOffset((offset) => offset - 1);
-        setSearchWords(
-          searchWords ? searchWords.filter((item) => item.id !== id) : null
+        setOffset((prev) => Math.max(prev - 1, 0));
+        setSearchWords((prev) =>
+          prev ? prev.filter((item) => item.id !== id) : null
         );
         if (filteredDictionary.length === 0) {
           onRequest();
         }
         if (prevProgress < 3) {
-          dispatch(changeCountOfWordsInProgress(DEC));
+          changeCountOfWordsInProgress(DEC);
         }
-        dispatch(changeCountOfWordsInDictionary(DEC));
+        changeCountOfWordsInDictionary(DEC);
         if (addedWords.find((item) => item.id === id)) {
-          dispatch(dictUnsetWord(id));
+          dictUnsetWord(id);
         }
       })
-      .catch(console.log(error));
+      .catch(() => {});
   };
 
+  const itemsToRender = searchWords ?? dictionary;
+
   return (
-    <>
-      <div className="dictionary-wrap">
-        <SeacrhDictionaryWords setSearchWords={setSearchWords} />
-        {isLoading && dictionary.length === 0 ? (
-          <Spinner />
-        ) : (
-          <ul>
-            {searchWords
-              ? searchWords.map((item) => (
-                  <WordsListItem
-                    key={item.id}
-                    item={item}
-                    onDeleteItem={onDeleteItem}
-                    onUpdateItem={onUpdateItem}
-                    isProgress
-                    isLoading={isLoading}
-                  />
-                ))
-              : dictionary.map((item) => (
-                  <WordsListItem
-                    key={item.id}
-                    item={item}
-                    onDeleteItem={onDeleteItem}
-                    onUpdateItem={onUpdateItem}
-                    isProgress
-                    isLoading={isLoading}
-                  />
-                ))}
-          </ul>
+    <div className="dictionary-wrap">
+      <SearchDictionaryWords setSearchWords={setSearchWords} />
+      {isLoading && dictionary.length === 0 ? (
+        <Spinner label="Loading dictionary words" />
+      ) : (
+        <ul aria-label="Dictionary words">
+          {itemsToRender.map((item) => (
+            <WordsListItem
+              key={item.id}
+              item={item}
+              onDeleteItem={onDeleteItem}
+              onUpdateItem={onUpdateItem}
+              isProgress
+              isLoading={isLoading}
+            />
+          ))}
+        </ul>
+      )}
+      <div className="flex dict-control">
+        {!searchWords && (
+          <Button
+            className="tac"
+            btnType="md"
+            raised
+            onClick={onRequest}
+            disabled={
+              isLoading ||
+              dictionary.length === wordsInDictionary ||
+              dictionary.length === 0
+            }
+          >
+            Load more
+          </Button>
         )}
-        <div className="flex dict-control">
-          {!searchWords && (
-            <Button
-              className="tac"
-              btnType="md"
-              raised
-              onClick={onRequest}
-              disabled={
-                isLoading ||
-                dictionary.length === wordsInDictionary ||
-                dictionary.length === 0
-              }
-            >
-              Load more
-            </Button>
-          )}
-        </div>
       </div>
-    </>
+    </div>
   );
 };
 

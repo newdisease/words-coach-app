@@ -1,12 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useApi, useFormValidation, useSpeechRecognition } from "../../Hooks";
+import { lazy, Suspense, useEffect, useId, useState } from "react";
 import {
-  changeCountOfWordsInDictionary,
-  changeCountOfWordsInProgress,
   INC,
-} from "../../Reducers/AuthSlice";
-import { dictSetWord } from "../../Reducers/DictSlice";
+  useAppActions,
+  useAppState,
+} from "../../Context/AppContext";
+import { useApi, useFormValidation, useSpeechRecognition } from "../../Hooks";
 import { textToSpeech } from "../../Services/TextToSpeech";
 import { validateExpression } from "../../Utils/validators";
 import { Alert, Button, Spinner, Title } from "../Common";
@@ -19,7 +17,6 @@ import {
   WrongIcon,
 } from "../Common/Icons";
 import { capitalizeFirstLetter, joinClasses } from "../Common/utils";
-import VoicePlug from "./VoicePlug";
 
 import "./WordsSearchWrapper.scss";
 
@@ -29,6 +26,7 @@ const STATE_LOADING = "loading";
 const STATE_VOICE = "voice";
 
 const LazyEditTranslate = lazy(() => import("../Modals/EditTranslateModal"));
+const LazyVoicePlug = lazy(() => import("./VoicePlug"));
 
 const AddToDictionaryButton = ({
   buttonAddState,
@@ -36,17 +34,22 @@ const AddToDictionaryButton = ({
   errorMessage,
   isAuthenticated,
 }) => {
+  const hintId = useId();
   const icons = {
     [STATE_SUCCESS]: {
       renderClass: "success",
       renderIcon: <CorrectIcon />,
+      label: "Word added to dictionary",
     },
     [STATE_ERROR]: {
       renderClass: "error",
       renderIcon: <WrongIcon />,
+      label: "Could not add word to dictionary",
     },
   };
-  const { renderClass, renderIcon } = icons[buttonAddState] || {};
+  const { renderClass, renderIcon, label } = icons[buttonAddState] || {
+    label: "Add word to dictionary",
+  };
 
   let buttonErrorMsg;
   if (!isAuthenticated) {
@@ -61,13 +64,17 @@ const AddToDictionaryButton = ({
         <Button
           className={joinClasses("icon-dark-blue add-word-button", renderClass)}
           btnType="circle"
-          disabled={!isAuthenticated || buttonAddState}
+          disabled={!isAuthenticated || Boolean(buttonAddState)}
           onClick={addWordToDB}
+          aria-label={label}
+          aria-describedby={buttonErrorMsg ? hintId : undefined}
         >
           {renderIcon || <AddDictionaryIcon />}
         </Button>
         {buttonErrorMsg && (
-          <span className="btn-error-msg">{buttonErrorMsg}</span>
+          <span id={hintId} className="btn-error-msg">
+            {buttonErrorMsg}
+          </span>
         )}
       </div>
       {buttonAddState === STATE_ERROR && <Alert message={errorMessage} />}
@@ -81,6 +88,8 @@ const WordsSearchForm = ({
   setTitleState,
   titleState,
 }) => {
+  const inputId = useId();
+  const errorId = useId();
   const [prevState, setPrevState] = useState(null);
   const { values, errors, handleChange, setFieldValue, handleSubmit, reset } =
     useFormValidation({ expression: "" }, validateExpression);
@@ -114,8 +123,12 @@ const WordsSearchForm = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transcript]);
 
-  const handleOnClikOrTapStart = () => {
-    if (browserSupportsSpeechRecognition && !listening) {
+  const handleVoiceToggle = () => {
+    if (listening) {
+      stopListening();
+      return;
+    }
+    if (browserSupportsSpeechRecognition) {
       setPrevState(titleState);
       resetTranscript();
       if (startListening({ language: "en-US" })) {
@@ -124,42 +137,67 @@ const WordsSearchForm = ({
     }
   };
 
+  const hasError = Boolean(errors.expression);
+
   return (
-    <form className="search-form" onSubmit={handleSubmit(getData)}>
-      <div className="search-wrap">
-        <div className="search">
-          <input
-            maxLength={16}
-            type="text"
-            name="expression"
-            placeholder="Add a word..."
-            value={values.expression}
-            onChange={handleChange}
-          />
+    <search>
+      <form
+        className="search-form"
+        onSubmit={handleSubmit(getData)}
+        aria-label="Translate word"
+        noValidate
+      >
+        <div className="search-wrap">
+          <div className="search">
+            <label htmlFor={inputId} className="visually-hidden">
+              Word to translate (English or Ukrainian)
+            </label>
+            <input
+              id={inputId}
+              maxLength={16}
+              type="search"
+              name="expression"
+              placeholder="Add a word..."
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="search"
+              value={values.expression}
+              onChange={handleChange}
+              aria-invalid={hasError}
+              aria-describedby={hasError ? errorId : undefined}
+            />
+            <Button
+              className={joinClasses("voice-btn", listening && "active")}
+              btnType="icon"
+              onClick={handleVoiceToggle}
+              aria-label={listening ? "Stop voice input" : "Speak a word"}
+              aria-pressed={listening}
+              disabled={
+                !browserSupportsSpeechRecognition || !isMicrophoneAvailable
+              }
+            >
+              <MicIcon />
+            </Button>
+          </div>
           <Button
-            className={joinClasses("voice-btn", listening && "active")}
-            btnType="icon"
-            onMouseDown={handleOnClikOrTapStart}
-            onTouchStart={handleOnClikOrTapStart}
-            disabled={
-              !browserSupportsSpeechRecognition ||
-              listening ||
-              !isMicrophoneAvailable
-            }
+            className="translate"
+            type="submit"
+            disabled={hasError}
+            aria-label="Translate word"
           >
-            <MicIcon />
+            <TranslateIcon />
           </Button>
         </div>
-        <Button
-          className="translate"
-          type="submit"
-          disabled={Boolean(errors.expression)}
+        <p
+          id={errorId}
+          className="validation-msg"
+          role="alert"
+          aria-live="polite"
         >
-          <TranslateIcon />
-        </Button>
-      </div>
-      <p className="validation-msg">{errors.expression}</p>
-    </form>
+          {errors.expression}
+        </p>
+      </form>
+    </search>
   );
 };
 
@@ -170,8 +208,12 @@ const WordsSearchWrapper = () => {
   const [errorMessage, setErrorMessage] = useState(null);
   const [showTranslateModal, setShowTranslateModal] = useState(false);
 
-  const { isAuthenticated } = useSelector((state) => state.user);
-  const dispatch = useDispatch();
+  const { isAuthenticated } = useAppState();
+  const {
+    changeCountOfWordsInProgress,
+    changeCountOfWordsInDictionary,
+    dictSetWord,
+  } = useAppActions();
   const { request } = useApi();
 
   const { language, ukWord, enWord } = translatedWord || {};
@@ -181,72 +223,80 @@ const WordsSearchWrapper = () => {
     request("post", "dictionary/", { uk_word: ukWord, en_word: enWord })
       .then((data) => {
         setButtonAddState(STATE_SUCCESS);
-        dispatch(changeCountOfWordsInProgress(INC));
-        dispatch(changeCountOfWordsInDictionary(INC));
-        dispatch(dictSetWord(data));
+        changeCountOfWordsInProgress(INC);
+        changeCountOfWordsInDictionary(INC);
+        dictSetWord(data);
       })
-      .catch((error) => {
+      .catch(() => {
         setButtonAddState(STATE_ERROR);
         setErrorMessage("This word already exists");
       });
   };
 
-  const showResult = (titleState) => {
-    switch (titleState) {
+  const showResult = (currentTitleState) => {
+    switch (currentTitleState) {
       case STATE_LOADING:
-        return <Spinner spinnerSize="small" />;
+        return <Spinner spinnerSize="small" label="Translating word" />;
       case STATE_SUCCESS:
         return (
-          <>
-            <Title
-              title={
-                language === "EN" ? (
-                  capitalizeFirstLetter(ukWord)
+          <Title
+            title={
+              language === "EN" ? (
+                capitalizeFirstLetter(ukWord)
+              ) : (
+                <>
+                  {capitalizeFirstLetter(enWord)}{" "}
+                  <Button
+                    className="icon-blue"
+                    btnType="icon"
+                    onClick={() => textToSpeech(enWord)}
+                    aria-label={`Pronounce ${enWord}`}
+                  >
+                    <VolumeUpIcon />
+                  </Button>
+                </>
+              )
+            }
+            subtitle={
+              <>
+                {language === "EN" ? (
+                  <>
+                    <span aria-hidden="true">🇬🇧&nbsp;&nbsp;</span>
+                    {enWord}
+                  </>
                 ) : (
                   <>
-                    {capitalizeFirstLetter(enWord)}{" "}
+                    <span aria-hidden="true">🇺🇦&nbsp;&nbsp;</span>
+                    {ukWord}
+                  </>
+                )}{" "}
+                {buttonAddState === null && (
+                  <>
+                    <span aria-hidden="true">/</span>
                     <Button
-                      className="icon-blue"
-                      btnType="icon"
-                      onClick={() => textToSpeech(enWord)}
+                      btnType="link"
+                      onClick={() => setShowTranslateModal(true)}
+                      disabled={!isAuthenticated || buttonAddState !== null}
+                      aria-label={`Edit translation for ${
+                        language === "EN" ? enWord : ukWord
+                      }`}
                     >
-                      <VolumeUpIcon />
+                      edit
                     </Button>
                   </>
-                )
-              }
-              subtitle={
-                <>
-                  {language === "EN" ? (
-                    <>🇬🇧&nbsp;&nbsp;{enWord}</>
-                  ) : (
-                    <>🇺🇦&nbsp;&nbsp;{ukWord}</>
-                  )}{" "}
-                  {buttonAddState === null && (
-                    <>
-                      <span>/</span>
-                      <Button
-                        btnType="link"
-                        onClick={() => setShowTranslateModal(true)}
-                        disabled={!isAuthenticated || buttonAddState !== null}
-                      >
-                        edit
-                      </Button>
-                    </>
-                  )}
-                </>
-              }
-              className="main-title"
-              childrenComponent={
-                <AddToDictionaryButton
-                  buttonAddState={buttonAddState}
-                  addWordToDB={addWordToDB}
-                  errorMessage={errorMessage}
-                  isAuthenticated={isAuthenticated}
-                />
-              }
-            />
-          </>
+                )}
+              </>
+            }
+            className="main-title"
+            childrenComponent={
+              <AddToDictionaryButton
+                buttonAddState={buttonAddState}
+                addWordToDB={addWordToDB}
+                errorMessage={errorMessage}
+                isAuthenticated={isAuthenticated}
+              />
+            }
+          />
         );
       case STATE_ERROR:
         return (
@@ -256,7 +306,11 @@ const WordsSearchWrapper = () => {
           </>
         );
       case STATE_VOICE:
-        return <VoicePlug />;
+        return (
+          <Suspense fallback={<Spinner spinnerSize="small" label="Listening" />}>
+            <LazyVoicePlug />
+          </Suspense>
+        );
       default:
         return <Title />;
     }
@@ -268,7 +322,7 @@ const WordsSearchWrapper = () => {
         setTranslatedWord(data);
         setTitleState(STATE_SUCCESS);
       })
-      .catch((error) => {
+      .catch(() => {
         setErrorMessage("This language is not supported");
         setTitleState(STATE_ERROR);
       });
@@ -289,7 +343,7 @@ const WordsSearchWrapper = () => {
         titleState={titleState}
         setTitleState={setTitleState}
       />
-      <Suspense fallback={<span>Loading...</span>}>
+      <Suspense fallback={null}>
         {showTranslateModal && (
           <LazyEditTranslate
             show={showTranslateModal}

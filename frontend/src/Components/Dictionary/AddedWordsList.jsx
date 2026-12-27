@@ -1,27 +1,26 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppActions, useAppState } from "../../Context/AppContext";
 import { useApi } from "../../Hooks";
-import {
-  removeWordsFromCollectionInDict,
-  removeWordsFromCollectionInProgress,
-} from "../../Reducers/AuthSlice";
-import {
-  dictUnsetWord,
-  dictUnsetWordFromCollection,
-} from "../../Reducers/DictSlice";
 import { Button, WordsListItem } from "../Common";
 import { ArrowDropDownIcon, ArrowDropUpIcon } from "../Common/Icons";
 import "./AddedWordsList.scss";
 
 const AddedWordsList = () => {
   const [isShown, setIsShown] = useState(false);
-  const { addedWords, wordsFromAddedCollections } = useSelector(
-    (state) => state.dict
-  );
+  const { addedWords, wordsFromAddedCollections } = useAppState();
+  const {
+    dictUnsetWord,
+    dictUnsetWordFromCollection,
+    removeWordsFromCollectionInDict,
+    removeWordsFromCollectionInProgress,
+  } = useAppActions();
   const { request } = useApi();
-  const dispatch = useDispatch();
 
-  let listAddedWords = [...addedWords]?.reverse();
+  if (addedWords.length === 0) {
+    return null;
+  }
+
+  let listAddedWords = [...addedWords].reverse();
   if (!isShown) {
     listAddedWords = listAddedWords.slice(0, 3);
   }
@@ -29,40 +28,38 @@ const AddedWordsList = () => {
   const onDeleteItem = (id) => {
     if (typeof id === "number") {
       const word = addedWords.find((item) => item.id === id);
-      request("post", "/dictionary/delete/", { words: [word] }).then((data) => {
-        dispatch(dictUnsetWord(id));
-        dispatch(removeWordsFromCollectionInDict(data.deleted_words));
-        dispatch(
-          removeWordsFromCollectionInProgress(data.deleted_words_in_progress)
-        );
-      });
+      if (!word) return;
+      request("post", "/dictionary/delete/", { words: [word] })
+        .then((data) => {
+          dictUnsetWord(id);
+          removeWordsFromCollectionInDict(data.deleted_words);
+          removeWordsFromCollectionInProgress(data.deleted_words_in_progress);
+        })
+        .catch(() => {});
     } else {
       const wordsSet = wordsFromAddedCollections.find(
         (item) => item.set_of_words === id
       );
+      if (!wordsSet) return;
       request("post", "/dictionary/delete/", {
         words: wordsSet.added_words,
-      }).then((data) => {
-        if (!data.message) {
-          dispatch(removeWordsFromCollectionInDict(data.deleted_words));
-          dispatch(
-            removeWordsFromCollectionInProgress(data.deleted_words_in_progress)
-          );
-          dispatch(dictUnsetWordFromCollection(id));
-          dispatch(dictUnsetWord(id));
-        } else {
-          console.log(data.message);
-          dispatch(dictUnsetWordFromCollection(id));
-          dispatch(dictUnsetWord(id));
-        }
-      });
+      })
+        .then((data) => {
+          if (!data.message) {
+            removeWordsFromCollectionInDict(data.deleted_words);
+            removeWordsFromCollectionInProgress(data.deleted_words_in_progress);
+          }
+          dictUnsetWordFromCollection(id);
+          dictUnsetWord(id);
+        })
+        .catch(() => {});
     }
   };
 
   return (
     <div className="added-words-wrap">
-      <ul className="added-words-list">
-        {listAddedWords?.map((item) => (
+      <ul className="added-words-list" aria-label="Recently added words">
+        {listAddedWords.map((item) => (
           <WordsListItem
             key={item.id}
             item={item}
@@ -75,7 +72,13 @@ const AddedWordsList = () => {
         <Button
           className="expand-btn"
           btnType="circle"
-          onClick={() => setIsShown(!isShown)}
+          onClick={() => setIsShown((prev) => !prev)}
+          aria-expanded={isShown}
+          aria-label={
+            isShown
+              ? "Show fewer added words"
+              : `Show all ${addedWords.length} added words`
+          }
         >
           {isShown ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
         </Button>

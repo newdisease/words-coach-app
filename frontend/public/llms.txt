@@ -1,0 +1,14 @@
+# Words Coach App
+
+> Interactive English-Ukrainian vocabulary trainer. Translate words in either direction, save custom entries or curated word collections to a personal dictionary, listen to pronunciation, and test recall through 10-word spelling quizzes.
+
+## Main Pages
+
+- [Home & Word Translator](/): Translate English or Ukrainian words, edit translations, add words or curated collections to your dictionary, and launch a quiz.
+- [My Dictionary](/dictionary): Authenticated view to search saved words, listen to English pronunciation, track 0–3 mastery progress, reset progress, or delete entries.
+- [Vocabulary Quiz](/quiz): Authenticated 10-word recall quiz testing English-to-Ukrainian and Ukrainian-to-English translations.
+
+## API & Health
+
+- [Health Check](/healthz): Returns service liveness status.
+- [REST API Root](/api/): Backend endpoints for authentication (`/api/accounts/`), translation (`/api/translate/`), dictionary (`/api/dictionary/`), collections (`/api/wordssets/`), and quizzes (`/api/quiz/`).
