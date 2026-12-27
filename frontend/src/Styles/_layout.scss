@@ -1,5 +1,6 @@
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .interactive-background {
@@ -18,16 +19,18 @@
   max-width: var(--layout-max-width);
   margin: 0 auto;
   min-height: 100vh;
+  min-height: 100dvh;
   padding: var(--layout-top-offset) 10px 0;
 }
 
 main {
   min-height: calc(100vh - var(--layout-top-offset));
+  min-height: calc(100dvh - var(--layout-top-offset));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 40px;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
   position: relative;
 
   &:focus {
@@ -76,4 +79,20 @@ main {
 
 .bottom-content-top {
   flex-grow: 1;
+}
+
+@media (max-height: 620px) {
+  .app {
+    padding-top: 72px;
+  }
+
+  main {
+    min-height: calc(100vh - 72px);
+    min-height: calc(100dvh - 72px);
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .top-content {
+    margin-bottom: 12px;
+  }
 }

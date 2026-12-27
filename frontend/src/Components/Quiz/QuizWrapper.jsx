@@ -56,6 +56,7 @@ const QuizProgress = ({ quizProgress, replyStatus }) => {
       <div className="dot" aria-hidden="true" />
       <svg
         className={`circle ${replyStatus === COMPLETE ? "complete" : ""}`}
+        viewBox="0 0 180 180"
         aria-hidden="true"
       >
         <circle cx="90" cy="90" r="85" />
@@ -225,7 +226,7 @@ const QuizWrapper = () => {
               replyStatus={replyStatus}
               isLoading={isLoading}
             />
-            {word.wordForCheck && (
+            {word.wordForCheck ? (
               <form
                 id="quiz-form"
                 className="quiz-form flex flex-j-b"
@@ -240,6 +241,8 @@ const QuizWrapper = () => {
                   questionWord={word.wordForQuestion}
                 />
               </form>
+            ) : (
+              <div className="quiz-form" aria-hidden="true" />
             )}
           </>
         )}

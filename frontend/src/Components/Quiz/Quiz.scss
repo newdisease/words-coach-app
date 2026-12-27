@@ -283,3 +283,66 @@
     line-height: 40px;
   }
 }
+
+@media (max-height: 620px) {
+  .progress-wrap {
+    width: 84px;
+    height: 84px;
+    margin-bottom: 8px;
+
+    svg.circle {
+      width: 84px;
+      height: 84px;
+    }
+
+    &::before,
+    .dot::before {
+      width: 6px;
+      height: 6px;
+      left: calc(50% - 3px);
+    }
+  }
+
+  .progress-content {
+    font-size: 16px;
+
+    span.status-icon {
+      width: 56px;
+      height: 56px;
+      top: 8px;
+      left: 14px;
+
+      &.error,
+      &.success {
+        transform: translateY(6px);
+      }
+
+      svg {
+        width: 36px;
+        height: 36px;
+      }
+    }
+  }
+
+  .question-word-wrap {
+    height: 34px;
+    margin-bottom: 8px;
+
+    .question-word-bottom {
+      font-size: 22px;
+    }
+  }
+
+  .quiz-form {
+    min-height: 56px;
+    margin-bottom: 10px;
+
+    .expression-wrap {
+      min-height: 50px;
+    }
+  }
+
+  .bottom-content-full .button--lg {
+    height: 50px;
+  }
+}

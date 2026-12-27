@@ -129,7 +129,9 @@ const DictionaryList = ({ user }) => {
     <div className="dictionary-wrap">
       <SearchDictionaryWords setSearchWords={setSearchWords} />
       {isLoading && dictionary.length === 0 ? (
-        <Spinner label="Loading dictionary words" />
+        <div className="dictionary-loading">
+          <Spinner label="Loading dictionary words" />
+        </div>
       ) : (
         <ul aria-label="Dictionary words">
           {itemsToRender.map((item) => (

@@ -9,6 +9,17 @@
   }
 }
 
+.result-slot {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  & > .title-wrapper {
+    width: 100%;
+  }
+}
+
 .search-form {
   min-height: 90px;
 }
@@ -21,9 +32,18 @@
   overflow: hidden;
   margin-top: 40px;
 
+  @media (max-height: 620px) {
+    margin-top: 20px;
+  }
+
   & + .validation-msg {
     margin: 15px 30px 0;
+    min-height: 15px;
     color: var(--color-secondary);
+
+    @media (max-height: 620px) {
+      margin-top: 10px;
+    }
   }
 
   & button {
@@ -32,6 +52,7 @@
     align-items: center;
     width: 60px;
     height: 60px;
+    flex-shrink: 0;
     border-radius: var(--radius-xl);
   }
 
@@ -49,7 +70,9 @@
   width: calc(100% - 60px);
 
   & input {
-    width: calc(100% - 60px);
+    flex: 1;
+    min-width: 0;
+    width: auto;
     outline: none;
   }
 }

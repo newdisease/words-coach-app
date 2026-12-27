@@ -5,6 +5,8 @@ dialog.modal {
   color: var(--color-white);
   width: calc(100% - 20px);
   max-width: 355px;
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
   overflow: visible;
   margin: auto;
 
@@ -21,12 +23,19 @@ dialog.modal {
   .modal--content {
     width: 100%;
     min-height: 200px;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
     background: var(--gradient-modal);
     border-radius: var(--radius-lg);
     border: 2px solid var(--color-accent);
     position: relative;
     padding: 35px 30px 10px;
     box-shadow: var(--shadow-modal);
+
+    @media (max-height: 540px) {
+      padding: 24px 24px 10px;
+    }
   }
 
   .modal--close {
@@ -40,6 +49,10 @@ dialog.modal {
     font-weight: 700;
     margin: 0;
     padding-bottom: 25px;
+
+    @media (max-height: 540px) {
+      padding-bottom: 16px;
+    }
   }
 
   .modal--body {
@@ -47,6 +60,11 @@ dialog.modal {
 
     input {
       margin-bottom: 15px;
+
+      @media (max-height: 540px) {
+        height: 48px;
+        margin-bottom: 10px;
+      }
     }
 
     .error {
@@ -56,6 +74,10 @@ dialog.modal {
 
   .modal--controls {
     margin: 30px 0 20px;
+
+    @media (max-height: 540px) {
+      margin: 14px 0 12px;
+    }
 
     & > :only-child {
       margin-inline: auto;
