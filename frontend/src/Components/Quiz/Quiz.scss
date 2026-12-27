@@ -213,6 +213,7 @@
     }
 
     .quiz-slot {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -242,7 +243,31 @@
 
     .expression-single:has(input:focus) .quiz-slot.active {
       border-bottom-color: var(--color-accent);
+
+      &::after {
+        content: "";
+        position: absolute;
+        width: 2px;
+        height: 22px;
+        background-color: var(--color-text-dark);
+        border-radius: 1px;
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation: quiz-caret-blink 1s steps(1, end) infinite;
+        }
+      }
     }
+  }
+}
+
+@keyframes quiz-caret-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
   }
 }
 
