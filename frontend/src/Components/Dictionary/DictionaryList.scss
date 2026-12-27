@@ -15,3 +15,10 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
+
+.dictionary-loading {
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

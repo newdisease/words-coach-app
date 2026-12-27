@@ -336,7 +336,7 @@ const WordsSearchWrapper = () => {
 
   return (
     <>
-      {showResult(titleState)}
+      <div className="result-slot">{showResult(titleState)}</div>
       <WordsSearchForm
         getData={getData}
         translatedWord={translatedWord}
