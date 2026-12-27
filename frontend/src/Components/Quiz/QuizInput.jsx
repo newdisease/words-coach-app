@@ -63,8 +63,7 @@ const QuizInput = ({
         <div className="quiz-slots" aria-hidden="true">
           {Array.from({ length: amount }, (_, i) => {
             const isActive =
-              replyStatus === IN_PROGRESS &&
-              i === Math.min(value.length, amount - 1);
+              replyStatus === IN_PROGRESS && i === value.length;
             return (
               <span
                 key={i}
