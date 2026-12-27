@@ -1,0 +1,17 @@
+{
+  "install": "bash .agents/setup.sh",
+  "terminals": [
+    {
+      "name": "PostgreSQL",
+      "command": "bash .agents/start-postgres.sh"
+    },
+    {
+      "name": "Backend",
+      "command": "cd backend && DJANGO_SETTINGS_MODULE=config.settings.local ./venv/bin/python manage.py wait_for_db && DJANGO_SETTINGS_MODULE=config.settings.local ./venv/bin/python manage.py runserver 0.0.0.0:8000"
+    },
+    {
+      "name": "Frontend",
+      "command": "cd frontend && BROWSER=none npm start"
+    }
+  ]
+}
