@@ -61,16 +61,23 @@ const QuizInput = ({
           aria-invalid={replyStatus === INCORRECT}
         />
         <div className="quiz-slots" aria-hidden="true">
-          {Array.from({ length: amount }, (_, i) => (
-            <span
-              key={i}
-              className={`quiz-slot ${value[i] ? "filled" : ""} ${
-                replyStatus === INCORRECT ? "error" : ""
-              } ${replyStatus === CORRECT ? "correct" : ""}`}
-            >
-              {value[i] || ""}
-            </span>
-          ))}
+          {Array.from({ length: amount }, (_, i) => {
+            const isActive =
+              replyStatus === IN_PROGRESS &&
+              i === Math.min(value.length, amount - 1);
+            return (
+              <span
+                key={i}
+                className={`quiz-slot ${value[i] ? "filled" : ""} ${
+                  isActive ? "active" : ""
+                } ${replyStatus === INCORRECT ? "error" : ""} ${
+                  replyStatus === CORRECT ? "correct" : ""
+                }`}
+              >
+                {value[i] || ""}
+              </span>
+            );
+          })}
         </div>
       </div>
       {statusIcon && <div className={`icon ${statusClass}`}>{statusIcon}</div>}
