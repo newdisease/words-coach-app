@@ -4,51 +4,55 @@
   }
 }
 
-progress.loading-spinner {
-  --spinner-size: 64px;
+.loading-spinner {
+  --spinner-size: 48px;
   --spinner-thickness: 4px;
-  --spinner-duration: 0.9s;
+  --spinner-duration: 0.85s;
 
   display: block;
   margin: 0 auto;
   width: var(--spinner-size);
   height: var(--spinner-size);
   border-radius: var(--radius-round);
-  border: var(--spinner-thickness) solid var(--color-white-10);
-  border-top-color: var(--color-secondary);
-  background: transparent;
-  appearance: none;
-  -webkit-appearance: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 15%,
+    var(--color-text-light-blue) 55%,
+    var(--color-secondary) 100%
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--spinner-thickness)),
+    #000 calc(100% - var(--spinner-thickness) + 0.5px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--spinner-thickness)),
+    #000 calc(100% - var(--spinner-thickness) + 0.5px)
+  );
   animation: spinner-rotate var(--spinner-duration) linear infinite;
 
-  &::-webkit-progress-bar,
-  &::-webkit-progress-value,
-  &::-moz-progress-bar {
-    display: none;
-    background: none;
-  }
-
   &--x-small {
-    --spinner-size: 28px;
+    --spinner-size: 24px;
     --spinner-thickness: 3px;
   }
 
   &--small {
-    --spinner-size: 48px;
-    --spinner-thickness: 4px;
+    --spinner-size: 40px;
+    --spinner-thickness: 3.5px;
   }
 
   &--medium {
-    --spinner-size: 64px;
+    --spinner-size: 52px;
     --spinner-thickness: 4px;
   }
 
   &--large {
-    --spinner-size: 96px;
+    --spinner-size: 72px;
     --spinner-thickness: 5px;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    --spinner-duration: 4s;
+    --spinner-duration: 3.5s;
   }
 }

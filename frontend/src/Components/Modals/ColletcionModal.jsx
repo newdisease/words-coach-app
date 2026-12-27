@@ -63,7 +63,7 @@ const CollectionModal = ({ show, onHide, setErrorMsgs }) => {
     <Modal show={show} onHide={onHide} title="Select Collection">
       <div className="checkbox-form-wrap">
         <form
-          className="checkbox-form"
+          className={`checkbox-form${isLoading ? " checkbox-form--loading" : ""}`}
           id="collections-form"
           onSubmit={handleOnSubmit}
           aria-label="Select word collections"
