@@ -1,16 +1,16 @@
-import axios from "axios";
 import { useCallback, useState } from "react";
+import { apiRequest } from "../Services/api";
 
-export const useAxios = (method, url, data = null) => {
+export const useApi = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
   const request = useCallback((method, url, data) => {
     setIsLoading(true);
-    return axios({ method, url, data })
+    return apiRequest(method, url, data)
       .then((res) => {
         setIsLoading(false);
-        return res.data;
+        return res;
       })
       .catch((e) => {
         setIsLoading(false);
@@ -19,9 +19,9 @@ export const useAxios = (method, url, data = null) => {
       });
   }, []);
 
-  const clearError = () => {
+  const clearError = useCallback(() => {
     setError(null);
-  };
+  }, []);
 
   return { request, isLoading, error, clearError };
 };

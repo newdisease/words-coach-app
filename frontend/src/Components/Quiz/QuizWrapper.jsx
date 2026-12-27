@@ -8,7 +8,7 @@ import { CorrectIcon, WrongIcon } from "../Common/Icons";
 import { COMPLETE, CORRECT, INCORRECT, IN_PROGRESS } from "./QuizConstants";
 import QuizInput from "./QuizInput";
 
-import { useAxios } from "../../Hooks";
+import { useApi } from "../../Hooks";
 import "./Quiz.scss";
 
 const QuizButton = ({ replyStatus, onClick, onSubmit, onRestart, user }) => {
@@ -142,7 +142,7 @@ const QuizWrapper = () => {
   const [score, setScore] = useState(0);
   const [answer, setAnswer] = useState("");
   const { user } = useSelector((state) => state.user);
-  const { request, isLoading, clearError } = useAxios();
+  const { request, isLoading, clearError } = useApi();
 
   const navigate = useNavigate();
   const dispatch = useDispatch();

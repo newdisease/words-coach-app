@@ -1,48 +1,25 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import axios from "axios";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useFormValidation } from "../../Hooks";
+import { api } from "../../Services/api";
+import { validateSignup } from "../../Utils/validators";
 import GoogleAuth from "../Auth/GoogleAuth";
 import login from "../Auth/Login";
 import { Button, Modal } from "../Common";
 import { ValidationIcon } from "../Common/Icons";
-
-import * as yup from "yup";
-
-const schema = yup
-  .object({
-    email: yup.string().email("email address must be valid").required(),
-    password1: yup
-      .string()
-      .min(8, "the password is too short")
-      .max(15, "the password is too long")
-      .required(),
-    password2: yup
-      .string()
-      .oneOf([yup.ref("password1"), null], "passwords must match")
-      .required(),
-  })
-  .required();
 
 const SignupModal = ({ show, onHide, onLogin }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [signupError, setSignupError] = useState(null);
   const [error, setError] = useState(null);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm({
-    resolver: yupResolver(schema),
-  });
+  const { values, errors, handleChange, handleSubmit, reset } =
+    useFormValidation({ email: "", password1: "", password2: "" }, validateSignup);
 
-  const setOfErrors = Object.values(errors);
+  const firstValidationError = Object.values(errors)[0];
 
   const onSubmit = ({ email, password1, password2 }) => {
     setIsLoading(true);
-    axios
+    api
       .post("accounts/registration/", { email, password1, password2 })
       .then(() => {
         login(email, password1)
@@ -57,8 +34,8 @@ const SignupModal = ({ show, onHide, onLogin }) => {
           });
       })
       .catch((error) => {
-        const errorEmail = error.response.data.email;
-        const errorPassword = error.response.data.password1;
+        const errorEmail = error.response?.data?.email;
+        const errorPassword = error.response?.data?.password1;
         if (errorEmail) {
           setSignupError("email already exists");
         }
@@ -77,12 +54,16 @@ const SignupModal = ({ show, onHide, onLogin }) => {
           onSubmit={handleSubmit(onSubmit)}
           id="login-form"
           disabled={isLoading}
+          noValidate
         >
           <input
             className={signupError || errors.email ? "error" : ""}
             type="email"
+            name="email"
+            autoComplete="email"
             placeholder="Email"
-            {...register("email")}
+            value={values.email}
+            onChange={handleChange}
             onFocus={() => {
               setSignupError(null);
               setError(null);
@@ -92,8 +73,11 @@ const SignupModal = ({ show, onHide, onLogin }) => {
           <input
             className={signupError || errors.password1 ? "error" : ""}
             type="password"
+            name="password1"
+            autoComplete="new-password"
             placeholder="Password"
-            {...register("password1")}
+            value={values.password1}
+            onChange={handleChange}
             onFocus={() => {
               setSignupError(null);
             }}
@@ -102,8 +86,11 @@ const SignupModal = ({ show, onHide, onLogin }) => {
           <input
             className={signupError || errors.password2 ? "error" : ""}
             type="password"
+            name="password2"
+            autoComplete="new-password"
             placeholder="Repeat password"
-            {...register("password2")}
+            value={values.password2}
+            onChange={handleChange}
             onFocus={() => {
               setSignupError(null);
             }}
@@ -111,9 +98,9 @@ const SignupModal = ({ show, onHide, onLogin }) => {
           />
         </form>
         <div className="modal--validation-wrapper">
-          {setOfErrors[0]?.message && (
+          {firstValidationError && (
             <div className="flex">
-              <ValidationIcon /> {setOfErrors[0]?.message}
+              <ValidationIcon /> {firstValidationError}
             </div>
           )}
           {signupError && (
@@ -135,8 +122,9 @@ const SignupModal = ({ show, onHide, onLogin }) => {
           type="submit"
           btnType="lg-modal"
           raised
-          onClick={handleSubmit(onSubmit)}
-          disabled={isLoading || setOfErrors.length > 0 || signupError}
+          disabled={
+            isLoading || Boolean(firstValidationError) || Boolean(signupError)
+          }
         >
           Sign Up
         </Button>

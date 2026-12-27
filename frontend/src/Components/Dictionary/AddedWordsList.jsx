@@ -1,7 +1,6 @@
-import classnames from "classnames";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useAxios } from "../../Hooks";
+import { useApi } from "../../Hooks";
 import {
   removeWordsFromCollectionInDict,
   removeWordsFromCollectionInProgress,
@@ -19,7 +18,7 @@ const AddedWordsList = () => {
   const { addedWords, wordsFromAddedCollections } = useSelector(
     (state) => state.dict
   );
-  const { request } = useAxios();
+  const { request } = useApi();
   const dispatch = useDispatch();
 
   let listAddedWords = [...addedWords]?.reverse();
@@ -62,7 +61,7 @@ const AddedWordsList = () => {
 
   return (
     <div className="added-words-wrap">
-      <ul className={classnames("added-words-list")}>
+      <ul className="added-words-list">
         {listAddedWords?.map((item) => (
           <WordsListItem
             key={item.id}

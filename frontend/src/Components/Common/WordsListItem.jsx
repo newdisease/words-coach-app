@@ -1,9 +1,8 @@
 import { textToSpeech } from "../../Services/TextToSpeech.js";
 import { Button } from "../Common";
 import { ResetIcon, TrashIcon, VolumeUpIcon } from "./Icons";
-import { capitalizeFirstLetter } from "./utils";
+import { capitalizeFirstLetter, joinClasses } from "./utils";
 
-import classnames from "classnames";
 import "./WordsListItem.scss";
 
 const MAX_PROGRESS = 3;
@@ -26,9 +25,10 @@ const WordsListItem = ({
 
   return (
     <li
-      className={classnames("flex flex-j-b item-wrapper", {
-        "item-wrapper-blue": isBlue,
-      })}
+      className={joinClasses(
+        "flex flex-j-b item-wrapper",
+        isBlue && "item-wrapper-blue"
+      )}
     >
       <div className="item">
         <p className="item-title">
@@ -57,10 +57,11 @@ const WordsListItem = ({
                 <div className="flex item-progress-bar">
                   {[...Array(MAX_PROGRESS)].map((item, key) => (
                     <span
-                      className={classnames("dot", {
-                        "dot-grey": key + 1 > progress,
-                        "dot-blue": progress === MAX_PROGRESS,
-                      })}
+                      className={joinClasses(
+                        "dot",
+                        key + 1 > progress && "dot-grey",
+                        progress === MAX_PROGRESS && "dot-blue"
+                      )}
                       key={key}
                     ></span>
                   ))}

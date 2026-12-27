@@ -1,4 +1,4 @@
-import axios from "axios";
+import { api, setAuthToken } from "../../Services/api";
 import { loginUnsetUser } from "../../Reducers/AuthSlice";
 import { dictResetWords } from "../../Reducers/DictSlice";
 import { store } from "../../Store";
@@ -8,13 +8,13 @@ const logout = () => {
   store.dispatch(loginUnsetUser());
   store.dispatch(dictResetWords());
 
-  axios
+  api
     .post("accounts/logout/")
     .then(() => {
-      axios.defaults.headers.common["Authorization"] = "";
+      setAuthToken(null);
     })
     .catch((error) => {
-      axios.defaults.headers.common["Authorization"] = "";
+      setAuthToken(null);
       throw error;
     });
 };

@@ -1,5 +1,5 @@
 import { useGoogleLogin } from "@react-oauth/google";
-import axios from "axios";
+import { api, setAuthToken } from "../../Services/api";
 import { store } from "../../Store";
 import { Button } from "../Common";
 import { GoogleIcon } from "../Common/Icons";
@@ -12,22 +12,23 @@ import {
 function GoogleAuthButton({ onHide, setError }) {
   const login = useGoogleLogin({
     onSuccess: (tokenResponse) =>
-      axios
+      api
         .post("accounts/google/", {
           access_token: tokenResponse["access_token"],
         })
-        .then((response) => {
-          const token = response.data.key;
+        .then((data) => {
+          const token = data.key;
           store.dispatch(loginSetToken(token));
           localStorage.setItem("authTokens", token);
-          axios.defaults.headers.common["Authorization"] = "Token " + token;
-          axios
+          setAuthToken(token);
+          api
             .get("accounts/user/")
-            .then((response) => {
-              store.dispatch(loginSetUser(response.data));
+            .then((userData) => {
+              store.dispatch(loginSetUser(userData));
               onHide();
             })
             .catch((error) => {
+              setAuthToken(null);
               store.dispatch(loginUnsetUser());
               localStorage.removeItem("authTokens");
             });
