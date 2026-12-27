@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from "react";
 import { CheckIcon, CloseIcon } from "../Common/Icons";
 import { COMPLETE, CORRECT, INCORRECT, IN_PROGRESS } from "./QuizConstants";
 
-const ALLOWED_CHARS_REGEX = /^[а-яА-Яa-zA-Z\sіІїЇєЄ`']*$/;
+const ALLOWED_CHARS_REGEX = /^[а-яА-Яa-zA-Z\sіІїЇєЄґҐ`']*$/;
 
 const QuizInput = ({
   value,

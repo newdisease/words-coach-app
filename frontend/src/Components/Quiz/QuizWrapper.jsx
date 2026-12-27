@@ -111,7 +111,7 @@ const QuizWrapper = () => {
   const [word, setWord] = useState({});
   const [score, setScore] = useState(0);
   const [answer, setAnswer] = useState("");
-  const { user } = useAppState();
+  const { user, isAuthenticated } = useAppState();
   const { changeCountOfWordsInProgress } = useAppActions();
   const { request, isLoading, clearError } = useApi();
 
@@ -119,6 +119,7 @@ const QuizWrapper = () => {
 
   useEffect(() => {
     if (quiz.length > 0) return;
+    if (isAuthenticated && Object.keys(user).length === 0) return;
     clearError();
     if ((user.words_in_progress ?? 0) < 10) {
       navigate("/", { replace: true });
@@ -128,7 +129,7 @@ const QuizWrapper = () => {
         .catch(() => {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quiz.length]);
+  }, [quiz.length, isAuthenticated, user]);
 
   useEffect(() => {
     if (index < 10) {

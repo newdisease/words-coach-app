@@ -16,10 +16,11 @@ const Header = () => {
   const isMainPageRoute = useMatch("/");
 
   const wordsInProgress = user.words_in_progress;
-  const dictionaryLabel =
-    isAuthenticated && typeof wordsInProgress === "number"
+  const dictionaryLabel = isAuthenticated
+    ? typeof wordsInProgress === "number"
       ? `My dictionary (${wordsInProgress} words in progress)`
-      : "My dictionary (log in required)";
+      : "My dictionary"
+    : "My dictionary (log in required)";
 
   return (
     <header>

@@ -10,7 +10,9 @@ function MainPage() {
   const [modalCollectionShow, setModalCollectionShow] = useState(false);
   const [errorMsgs, setErrorMsgs] = useState([]);
   const { isAuthenticated, user } = useAppState();
-  const isUserHasWordsInProgress = (user.words_in_progress ?? 0) < 10;
+  const hasLoadedWordsCount = typeof user.words_in_progress === "number";
+  const isUserHasWordsInProgress =
+    hasLoadedWordsCount && user.words_in_progress < 10;
 
   return (
     <>
@@ -25,7 +27,7 @@ function MainPage() {
         <div className="bottom-content-words flex">
           <p className="words-text">
             {isAuthenticated && isUserHasWordsInProgress
-              ? `Add min ${10 - (user.words_in_progress ?? 0)} word(s) or select`
+              ? `Add min ${10 - user.words_in_progress} word(s) or select`
               : "You can also learn words from"}
           </p>
           <Button
@@ -41,7 +43,9 @@ function MainPage() {
           linkTo="/quiz"
           btnType="lg"
           raised
-          disabled={!isAuthenticated || isUserHasWordsInProgress}
+          disabled={
+            !isAuthenticated || !hasLoadedWordsCount || isUserHasWordsInProgress
+          }
         >
           Start learning
         </Button>

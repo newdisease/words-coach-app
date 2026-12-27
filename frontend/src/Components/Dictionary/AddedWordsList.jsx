@@ -28,6 +28,7 @@ const AddedWordsList = () => {
   const onDeleteItem = (id) => {
     if (typeof id === "number") {
       const word = addedWords.find((item) => item.id === id);
+      if (!word) return;
       request("post", "/dictionary/delete/", { words: [word] })
         .then((data) => {
           dictUnsetWord(id);
