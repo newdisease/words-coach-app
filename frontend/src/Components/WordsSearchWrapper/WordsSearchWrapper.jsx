@@ -143,7 +143,7 @@ const WordsSearchForm = ({
   };
 
   return (
-    <form onSubmit={handleSubmit(getData)}>
+    <form className="search-form" onSubmit={handleSubmit(getData)}>
       <div className="search-wrap">
         <div className="search">
           <input

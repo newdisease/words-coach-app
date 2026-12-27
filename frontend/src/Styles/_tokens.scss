@@ -1,0 +1,65 @@
+:root {
+  // Brand & semantic colors
+  --color-bg: #00123f;
+  --color-accent: #0d6efd;
+  --color-accent-hover: #217bff;
+  --color-secondary: #ffda1b;
+  --color-warning: #ffb11b;
+  --color-error: #fa3e3a;
+  --color-success: #00c738;
+
+  // Text & word colors
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-text-dark: #0e151f;
+  --color-text-navy: #202368;
+  --color-text-muted: #bacce5;
+  --color-word-main: var(--color-secondary);
+  --color-word-secondary: #4590ff;
+
+  // Borders & strokes
+  --color-stroke: #c2d3e9;
+  --color-border-light: #f4f7ff;
+  --color-border-blue: #3b76d1;
+  --color-dot-muted: #deebfe;
+
+  // Translucent overlays & tints
+  --color-white-10: rgba(255, 255, 255, 0.1);
+  --color-white-50: rgba(255, 255, 255, 0.5);
+  --color-black-50: rgba(0, 0, 0, 0.5);
+  --color-accent-10: rgba(13, 110, 253, 0.1);
+  --color-accent-20: rgba(13, 110, 253, 0.2);
+  --color-error-10: rgba(250, 62, 58, 0.1);
+
+  // Gradients & shadows
+  --gradient-modal: linear-gradient(180deg, var(--color-bg) 0%, var(--color-accent) 100%);
+  --shadow-alert: 0 7px 15px rgba(0, 0, 0, 0.25);
+  --shadow-modal: 0 0 10px rgba(0, 0, 0, 0.1);
+
+  // Typography
+  --font-family-base: "Inter", sans-serif;
+  --font-size-root: 15px;
+
+  // Layout
+  --layout-max-width: 480px;
+  --layout-top-offset: 100px;
+
+  // Border radii
+  --radius-xs: 4px;
+  --radius-sm: 10px;
+  --radius-lg: 20px;
+  --radius-xl: 30px;
+  --radius-pill: 50px;
+  --radius-round: 50%;
+
+  // Z-index layers
+  --z-background: 0;
+  --z-base: 1;
+  --z-elevated: 2;
+  --z-modal-overlay: 998;
+  --z-modal-content: 999;
+
+  // Transitions
+  --transition-fast: 0.2s ease-in-out;
+  --transition-slow: 0.5s;
+}

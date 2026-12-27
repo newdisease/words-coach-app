@@ -138,11 +138,11 @@ const SignupModal = ({ show, onHide, onLogin }) => {
           onClick={handleSubmit(onSubmit)}
           disabled={isLoading || setOfErrors.length > 0 || signupError}
         >
-          Log In
+          Sign Up
         </Button>
       </div>
       <p className="link-out tac">
-        Already have an accout?
+        Already have an account?{" "}
         <Button
           btnType="sm-modal"
           onClick={() => {

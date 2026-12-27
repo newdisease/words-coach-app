@@ -1,5 +1,3 @@
-@use "../../Styles/Variables.scss" as *;
-
 @keyframes voice {
   0% {
     left: 0;
@@ -14,6 +12,7 @@
   position: relative;
   height: 60px;
   left: 0;
+
   svg {
     max-height: 100%;
     position: relative;

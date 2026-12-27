@@ -100,7 +100,7 @@ const LoginModal = ({ show, onHide, onRegistrationClick }) => {
         </Button>
       </div>
       <p className="link-out tac">
-        Do not have an account?
+        Do not have an account?{" "}
         <Button
           btnType="sm-modal"
           onClick={() => {
@@ -108,7 +108,7 @@ const LoginModal = ({ show, onHide, onRegistrationClick }) => {
             reset();
           }}
         >
-          Sing up
+          Sign up
         </Button>
       </p>
     </Modal>

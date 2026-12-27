@@ -1,21 +1,29 @@
-@use "sass:color";
-@use "../../Styles/Variables.scss" as *;
+@use "../../Styles/breakpoints" as *;
 
-form {
+@keyframes alphashadow {
+  from {
+    box-shadow: 0 0 0 20px var(--color-accent-10);
+  }
+  to {
+    box-shadow: 0 0 0 30px var(--color-accent-10);
+  }
+}
+
+.search-form {
   min-height: 90px;
 }
 
 .search-wrap {
   display: flex;
-  background-color: $accent-color;
+  background-color: var(--color-accent);
   height: 60px;
-  border-radius: 30px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
   margin-top: 40px;
 
   & + .validation-msg {
     margin: 15px 30px 0;
-    color: $secondary-color;
+    color: var(--color-secondary);
   }
 
   & button {
@@ -24,20 +32,20 @@ form {
     align-items: center;
     width: 60px;
     height: 60px;
-    border-radius: 30px;
+    border-radius: var(--radius-xl);
   }
 
   & > button svg {
-    fill: white;
+    fill: var(--color-white);
     margin-right: 5px;
   }
 }
 
 .search {
   display: flex;
-  background-color: white;
+  background-color: var(--color-white);
   height: 100%;
-  border-radius: 30px;
+  border-radius: var(--radius-xl);
   width: calc(100% - 60px);
 
   & input {
@@ -46,8 +54,8 @@ form {
 }
 
 .add-word-button {
-  background-color: $secondary-color;
-  box-shadow: 0 0 0 30px color.adjust($color: $accent-color, $alpha: -0.9);
+  background-color: var(--color-secondary);
+  box-shadow: 0 0 0 30px var(--color-accent-10);
   transition: background-color 0.2s;
 
   svg {
@@ -56,15 +64,15 @@ form {
   }
 
   &.error {
-    background-color: $error-color;
+    background-color: var(--color-error);
   }
 
   &.success {
-    background-color: $success-color;
+    background-color: var(--color-success);
   }
 
   &:hover {
-    box-shadow: 0 0 0 30px color.adjust($color: $accent-color, $alpha: -0.8);
+    box-shadow: 0 0 0 30px var(--color-accent-20);
   }
 
   &:focus {
@@ -75,17 +83,9 @@ form {
     svg {
       opacity: 1;
     }
-    &:hover {
-      box-shadow: 0 0 0 30px color.adjust($color: $accent-color, $alpha: -0.9);
-    }
-  }
 
-  @keyframes alphashadow {
-    from {
-      box-shadow: 0 0 0 20px color.adjust($color: $accent-color, $alpha: -0.9);
-    }
-    to {
-      box-shadow: 0 0 0 30px color.adjust($color: $accent-color, $alpha: -0.9);
+    &:hover {
+      box-shadow: 0 0 0 30px var(--color-accent-10);
     }
   }
 }
@@ -93,20 +93,23 @@ form {
 .voice-btn {
   &.active {
     svg {
-      fill: #fa3e3a;
+      fill: var(--color-error);
     }
+
     &:hover {
-      background-color: color.adjust($color: #fa3e3a, $alpha: -0.9);
+      background-color: var(--color-error-10);
     }
+
     &:disabled {
       svg {
         opacity: 1;
       }
-      background-color: color.adjust($color: #fa3e3a, $alpha: -0.9);
+
+      background-color: var(--color-error-10);
     }
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: $bp-md) {
     .search-wrap & {
       display: none;
     }
@@ -127,13 +130,13 @@ form {
   .btn-error-msg {
     position: absolute;
     bottom: -20px;
-    background: white;
+    background: var(--color-white);
     font-size: 12px;
     padding: 3px 10px;
     white-space: nowrap;
     right: 0;
-    border-radius: 4px;
-    color: $dark-color;
+    border-radius: var(--radius-xs);
+    color: var(--color-text-dark);
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.5s, visibility 0.5s;

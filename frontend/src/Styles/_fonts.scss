@@ -1,0 +1,26 @@
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  src: local(""), url(./Fonts/Inter-Regular.woff2) format("woff2"),
+    url(./Fonts/Inter-Regular.woff) format("woff");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  src: local(""), url(./Fonts/Inter-Medium.woff2) format("woff2"),
+    url(./Fonts/Inter-Medium.woff) format("woff");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  src: local(""), url(./Fonts/Inter-Bold.woff2) format("woff2"),
+    url(./Fonts/Inter-Bold.woff) format("woff");
+  font-display: swap;
+}
