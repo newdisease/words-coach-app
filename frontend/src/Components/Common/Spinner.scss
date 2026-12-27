@@ -23,12 +23,12 @@
   -webkit-mask: radial-gradient(
     farthest-side,
     transparent calc(100% - var(--spinner-thickness)),
-    #000 calc(100% - var(--spinner-thickness) + 0.5px)
+    var(--color-black) calc(100% - var(--spinner-thickness) + 0.5px)
   );
   mask: radial-gradient(
     farthest-side,
     transparent calc(100% - var(--spinner-thickness)),
-    #000 calc(100% - var(--spinner-thickness) + 0.5px)
+    var(--color-black) calc(100% - var(--spinner-thickness) + 0.5px)
   );
   animation: spinner-rotate var(--spinner-duration) linear infinite;
 
