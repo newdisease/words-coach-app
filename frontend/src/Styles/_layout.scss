@@ -30,9 +30,20 @@ main {
   padding-bottom: 40px;
   position: relative;
 
+  &:focus {
+    outline: none;
+  }
+
   & > div {
     width: 100%;
   }
+}
+
+.route-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
 }
 
 .top-content {

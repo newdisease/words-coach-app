@@ -1,17 +1,24 @@
-import { useState } from "react";
+import { useId, useState } from "react";
+import { useAppActions } from "../../Context/AppContext";
 import { useFormValidation } from "../../Hooks";
 import { validateLogin } from "../../Utils/validators";
 import GoogleAuth from "../Auth/GoogleAuth";
-import login from "../Auth/Login";
 import { Button, Modal } from "../Common";
 import { ValidationIcon } from "../Common/Icons";
 
 const LoginModal = ({ show, onHide, onRegistrationClick }) => {
+  const { login } = useAppActions();
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const { values, errors, handleChange, handleSubmit, reset } =
     useFormValidation({ email: "", password: "" }, validateLogin);
+
+  const emailId = useId();
+  const passwordId = useId();
+  const errorId = useId();
+
   const firstValidationError = Object.values(errors)[0];
+  const activeError = firstValidationError || error;
 
   const onSubmit = ({ email, password }) => {
     setError(null);
@@ -22,10 +29,9 @@ const LoginModal = ({ show, onHide, onRegistrationClick }) => {
         reset();
         setIsLoading(false);
       })
-      .catch((error) => {
+      .catch(() => {
         setError("Invalid email or password");
         setIsLoading(false);
-        throw error;
       });
   };
 
@@ -34,42 +40,63 @@ const LoginModal = ({ show, onHide, onRegistrationClick }) => {
       <div>
         <form
           onSubmit={handleSubmit(onSubmit)}
-          id="signup-form"
-          disabled={isLoading}
+          id="login-form"
+          aria-label="Log in"
           noValidate
         >
+          <label htmlFor={emailId} className="visually-hidden">
+            Email address
+          </label>
           <input
+            id={emailId}
             className={error || errors.email ? "error" : ""}
             type="email"
+            inputMode="email"
             name="email"
-            autoComplete="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="next"
             placeholder="Email"
+            required
             value={values.email}
-            onChange={handleChange}
-            onFocus={() => setError(null)}
-            onBlur={() => setError(null)}
+            onChange={(e) => {
+              setError(null);
+              handleChange(e);
+            }}
+            aria-invalid={Boolean(error || errors.email)}
+            aria-describedby={activeError ? errorId : undefined}
           />
+          <label htmlFor={passwordId} className="visually-hidden">
+            Password
+          </label>
           <input
+            id={passwordId}
             className={error || errors.password ? "error" : ""}
             type="password"
             name="password"
             autoComplete="current-password"
+            enterKeyHint="done"
             placeholder="Password"
+            required
             value={values.password}
-            onChange={handleChange}
-            onFocus={() => setError(null)}
-            onBlur={() => setError(null)}
+            onChange={(e) => {
+              setError(null);
+              handleChange(e);
+            }}
+            aria-invalid={Boolean(error || errors.password)}
+            aria-describedby={activeError ? errorId : undefined}
           />
         </form>
-        <div className="modal--validation-wrapper">
-          {firstValidationError && (
+        <div
+          id={errorId}
+          className="modal--validation-wrapper"
+          role="alert"
+          aria-live="polite"
+        >
+          {activeError && (
             <div className="flex">
-              <ValidationIcon /> {firstValidationError}
-            </div>
-          )}
-          {error && (
-            <div className="flex">
-              <ValidationIcon /> {error}
+              <ValidationIcon /> {activeError}
             </div>
           )}
         </div>
@@ -77,13 +104,13 @@ const LoginModal = ({ show, onHide, onRegistrationClick }) => {
       <div className="modal--controls flex flex-j-b">
         <GoogleAuth onHide={onHide} setError={setError} />
         <Button
-          form="signup-form"
+          form="login-form"
           type="submit"
           btnType="lg-modal"
           raised
-          disabled={isLoading || Boolean(firstValidationError) || Boolean(error)}
+          disabled={isLoading}
         >
-          Log In
+          {isLoading ? "Logging in..." : "Log In"}
         </Button>
       </div>
       <p className="link-out tac">

@@ -22,17 +22,21 @@ header {
     z-index: var(--z-elevated);
   }
 
-  & > ul.nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  nav {
     height: calc(100% - 10px);
     position: relative;
     z-index: var(--z-elevated);
-    padding: 0 20px;
   }
 
-  & svg {
+  ul.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+    padding: 0 12px;
+  }
+
+  svg {
     fill: var(--color-white);
   }
 
@@ -42,7 +46,7 @@ header {
     background-color: var(--color-accent);
     left: calc(50% - var(--layout-max-width) / 2);
 
-    & > ul.nav {
+    nav {
       height: calc(100% - 5px);
     }
 
@@ -57,14 +61,22 @@ header {
 
 a.nav--logo {
   cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
 }
 
 .nav--logo {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
   color: var(--color-white);
   font-weight: 700;
   font-size: 2em;
   text-decoration: none;
-  padding-top: 5px;
   cursor: default;
 }

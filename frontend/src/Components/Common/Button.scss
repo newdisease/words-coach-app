@@ -1,13 +1,22 @@
 .button {
-  transition: var(--transition-fast);
-  display: inline-block;
+  transition: background-color var(--transition-fast),
+    color var(--transition-fast), border-color var(--transition-fast),
+    opacity var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   text-decoration: none;
+
+  &:focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
 
   &:disabled {
     cursor: default;
 
     svg {
-      opacity: 0.2;
+      opacity: 0.35;
     }
   }
 
@@ -27,15 +36,15 @@
 
   &--md {
     font-size: 1rem;
-    height: 40px;
+    min-height: 44px;
     min-width: 180px;
     padding: 0.4em 0.8em;
   }
 
   &--sm-modal {
     font-size: 16px;
-    height: 25px;
-    padding: 0 0.4em;
+    min-height: 36px;
+    padding: 0 0.5em;
     color: var(--color-secondary);
 
     &:hover {
@@ -46,13 +55,16 @@
 
   &--sm {
     font-size: 16px;
-    height: 25px;
-    padding: 0 0.4em;
+    min-height: 36px;
+    padding: 0 0.6em;
   }
 
   &--link {
-    color: var(--color-accent);
+    color: var(--color-secondary);
     font-size: 15px;
+    min-height: 32px;
+    padding: 0 4px;
+    text-decoration: underline;
 
     &:disabled {
       opacity: 0.5;
@@ -61,12 +73,14 @@
 
   &--bubble {
     position: relative;
+    min-width: 44px;
+    min-height: 44px;
 
     & > .bubble {
       position: absolute;
-      bottom: -4px;
-      left: -10px;
-      right: -10px;
+      bottom: 2px;
+      left: 0;
+      right: 0;
       font-size: 12px;
       line-height: 1;
       text-align: center;
@@ -76,13 +90,18 @@
         border-radius: var(--radius-sm);
         padding: 1px 5px;
         color: var(--color-black);
+        font-weight: 600;
       }
     }
   }
 
   &--icon {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-xs);
+
     &:hover {
-      opacity: 0.8;
+      opacity: 0.85;
     }
 
     svg {
@@ -111,6 +130,7 @@
     background-color: var(--color-secondary);
     color: var(--color-black);
     border-radius: var(--radius-pill);
+    font-weight: 600;
 
     &:hover {
       background-color: var(--color-accent-hover);

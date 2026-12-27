@@ -1,51 +1,48 @@
-.modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: var(--z-modal-overlay);
-  align-items: center;
-  justify-content: center;
+dialog.modal {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-white);
+  width: calc(100% - 20px);
+  max-width: 355px;
+  overflow: visible;
+  margin: auto;
 
-  &--overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--color-black-50);
-    z-index: var(--z-modal-overlay);
+  &:modal {
+    overscroll-behavior: contain;
   }
 
-  &--content {
+  &::backdrop {
+    background-color: var(--color-black-50);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .modal--content {
     width: 100%;
-    max-width: 355px;
     min-height: 200px;
     background: var(--gradient-modal);
     border-radius: var(--radius-lg);
     border: 2px solid var(--color-accent);
-    align-items: center;
-    justify-content: center;
-    position: absolute;
+    position: relative;
     padding: 35px 30px 10px;
     box-shadow: var(--shadow-modal);
-    z-index: var(--z-modal-content);
   }
 
-  &--close {
+  .modal--close {
     position: absolute;
     top: -2px;
     right: -2px;
   }
 
-  &--title {
+  .modal--title {
     font-size: 25px;
     font-weight: 700;
+    margin: 0;
     padding-bottom: 25px;
   }
 
-  &--body {
+  .modal--body {
     flex-direction: column;
 
     input {
@@ -57,24 +54,26 @@
     }
   }
 
-  &--controls {
-    margin: 30px 0 20px;
+  .modal--controls {
+    margin: 24px 0 20px;
 
     & > :only-child {
       margin-inline: auto;
     }
   }
 
-  &--validation-wrapper {
-    height: 20px;
-    color: var(--color-word-secondary);
+  .modal--validation-wrapper {
+    min-height: 24px;
+    color: var(--color-secondary);
+    font-size: 14px;
 
     & > div {
       align-items: center;
       justify-content: center;
+      gap: 8px;
 
       svg {
-        margin-right: 10px;
+        flex-shrink: 0;
       }
     }
   }
@@ -132,21 +131,30 @@
   .collection {
     position: relative;
     margin-bottom: 20px;
+    padding: 4px;
+    border-radius: var(--radius-xs);
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--color-secondary);
+      outline-offset: 2px;
+    }
 
     &-checkbox {
       margin-left: 10px;
     }
 
     label {
+      display: block;
       font-size: 16px;
       font-weight: 600;
       line-height: 20px;
       margin-bottom: 2px;
+      cursor: pointer;
     }
 
     p {
       font-size: 14px;
-      color: var(--color-word-secondary);
+      color: var(--color-text-muted);
     }
 
     &-checkbox-input {
@@ -166,7 +174,7 @@
         opacity: 0;
         margin-top: -2px;
         fill: var(--color-white);
-        transition: all var(--transition-fast);
+        transition: opacity var(--transition-fast);
       }
 
       &:checked {

@@ -1,22 +1,23 @@
-import { useSelector } from "react-redux";
 import { Navigate } from "react-router-dom";
-
+import { useAppState } from "../../Context/AppContext";
 import { Title } from "../Common";
 import DictionaryList from "../Dictionary/DictionaryList";
 
 const DictionaryPage = () => {
-  const { user, isAuthenticated } = useSelector((state) => state.user);
+  const { user, isAuthenticated } = useAppState();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <>
-      {!isAuthenticated && <Navigate to="/" />}
-
       <div className="top-content">
         <Title
           title="My dictionary"
           childrenComponent={
             <>
-              <p>{user.words_in_dictionary}</p>
+              <p>{user.words_in_dictionary ?? 0}</p>
               <span>words</span>
             </>
           }

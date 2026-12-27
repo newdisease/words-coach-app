@@ -25,11 +25,11 @@
 .text-subtitle > span:not([class]) {
   display: inline-block;
   margin: 0 10px;
-  color: var(--color-accent);
+  color: var(--color-text-light-blue);
 }
 
 .children-component {
-  color: var(--color-accent);
+  color: var(--color-text-light-blue);
   flex-direction: column;
   justify-content: space-between;
   text-align: right;
