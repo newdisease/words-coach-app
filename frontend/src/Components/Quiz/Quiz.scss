@@ -247,13 +247,16 @@
       &::after {
         content: "";
         position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
         width: 2px;
         height: 22px;
         background-color: var(--color-text-dark);
         border-radius: 1px;
 
         @media (prefers-reduced-motion: no-preference) {
-          animation: quiz-caret-blink 1s steps(1, end) infinite;
+          animation: quiz-caret-blink 1s step-end infinite;
         }
       }
     }
@@ -262,11 +265,10 @@
 
 @keyframes quiz-caret-blink {
   0%,
-  50% {
+  100% {
     opacity: 1;
   }
-  50.01%,
-  100% {
+  50% {
     opacity: 0;
   }
 }
