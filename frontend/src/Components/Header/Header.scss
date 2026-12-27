@@ -1,25 +1,25 @@
-@use "../../Styles/Variables.scss" as *;
+@use "../../Styles/breakpoints" as *;
 
 header {
   height: 60px;
   width: 100%;
   position: fixed;
   top: 0;
-  left: calc(50% - 50%);
-  max-width: 480px;
-  z-index: 1;
+  left: 0;
+  max-width: var(--layout-max-width);
+  z-index: var(--z-base);
 
   &::before {
     content: "";
     display: block;
     width: 750px;
     height: 120px;
-    border-radius: 50%;
-    background-color: $accent-color;
+    border-radius: var(--radius-round);
+    background-color: var(--color-accent);
     position: absolute;
     bottom: 0;
     left: calc(50% - 375px);
-    z-index: 2;
+    z-index: var(--z-elevated);
   }
 
   & > ul.nav {
@@ -28,18 +28,18 @@ header {
     align-items: center;
     height: calc(100% - 10px);
     position: relative;
-    z-index: 2;
+    z-index: var(--z-elevated);
     padding: 0 20px;
   }
 
   & svg {
-    fill: white;
+    fill: var(--color-white);
   }
 
-  @media (min-width: 480px) {
+  @media (min-width: $bp-sm) {
     height: 50px;
-    border-radius: 0 0 20px 20px;
-    background-color: $accent-color;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background-color: var(--color-accent);
     left: calc(50% - 240px);
 
     & > ul.nav {
@@ -61,7 +61,7 @@ a.nav--logo {
 
 .nav--logo {
   display: block;
-  color: white;
+  color: var(--color-white);
   font-weight: 700;
   font-size: 2em;
   text-decoration: none;

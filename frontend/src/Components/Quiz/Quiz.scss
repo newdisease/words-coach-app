@@ -1,4 +1,20 @@
-@use "../../Styles/Variables.scss" as *;
+@keyframes shake {
+  from {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(5px);
+  }
+  50% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
 
 .progress-wrap {
   display: block;
@@ -6,29 +22,11 @@
   height: 180px;
   margin: 0 auto 20px;
   position: relative;
-  background-color: rgba(255, 255, 255, 0.1);
-  border-radius: 50%;
+  background-color: var(--color-white-10);
+  border-radius: var(--radius-round);
 
   &.error {
     animation: shake 0.5s;
-  }
-
-  @keyframes shake {
-    from {
-      transform: translateX(0);
-    }
-    25% {
-      transform: translateX(5px);
-    }
-    50% {
-      transform: translateX(-5px);
-    }
-    75% {
-      transform: translateX(5px);
-    }
-    to {
-      transform: translateX(0);
-    }
   }
 
   &::before {
@@ -36,8 +34,8 @@
     display: block;
     width: 10px;
     height: 10px;
-    background-color: $accent-color;
-    border-radius: 50%;
+    background-color: var(--color-accent);
+    border-radius: var(--radius-round);
     position: absolute;
     top: 0;
     left: calc(50% - 5px);
@@ -50,7 +48,7 @@
     position: absolute;
     top: 0;
     left: 0;
-    z-index: 2;
+    z-index: var(--z-elevated);
     transform: rotateZ(calc(3.6deg * var(--num)));
     transition: ease-in 1s;
 
@@ -59,8 +57,8 @@
       display: block;
       width: 10px;
       height: 10px;
-      background-color: $accent-color;
-      border-radius: 50%;
+      background-color: var(--color-accent);
+      border-radius: var(--radius-round);
       position: absolute;
       top: 0;
       left: calc(50% - 5px);
@@ -74,7 +72,7 @@
 
     circle {
       fill: none;
-      stroke: $accent-color;
+      stroke: var(--color-accent);
       stroke-width: 10;
       stroke-dasharray: 534;
       stroke-dashoffset: calc(534 - (534 * var(--num)) / 100);
@@ -83,7 +81,7 @@
 
     &.complete {
       circle {
-        fill: $accent-color;
+        fill: var(--color-accent);
       }
     }
   }
@@ -101,11 +99,11 @@
   font-size: 30px;
   font-weight: 700;
   overflow: hidden;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 
   span.status-icon {
     opacity: 0;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     width: 120px;
     height: 120px;
     justify-content: center;
@@ -113,17 +111,17 @@
     position: absolute;
     top: 20px;
     left: 30px;
-    z-index: 2;
-    transition: 0.5s 0.1s;
+    z-index: var(--z-elevated);
+    transition: var(--transition-slow) 0.1s;
 
     &.error {
-      background: $error-color;
+      background: var(--color-error);
       opacity: 1;
       top: 30px;
     }
 
     &.success {
-      background: $success-color;
+      background: var(--color-success);
       opacity: 1;
       top: 30px;
     }
@@ -136,13 +134,13 @@
   margin-bottom: 20px;
 
   .question-word-top {
-    color: $secondary-color;
+    color: var(--color-secondary);
     font-size: 15px;
     font-weight: 500;
   }
 
   .question-word-bottom {
-    color: $main-word-color;
+    color: var(--color-word-main);
     font-size: 30px;
     font-weight: 700;
   }
@@ -159,7 +157,7 @@
     align-items: center;
     margin-left: -10px;
     margin-right: -10px;
-    background-color: white;
+    background-color: var(--color-white);
     min-height: 60px;
     position: relative;
 
@@ -169,13 +167,13 @@
 
       &.error {
         svg {
-          fill: $error-color;
+          fill: var(--color-error);
         }
       }
 
       &.success {
         svg {
-          fill: $success-color;
+          fill: var(--color-success);
         }
       }
     }
@@ -189,6 +187,7 @@
 
 .quiz-input {
   position: relative;
+
   input {
     font-size: 20px;
     font-weight: 500;
@@ -212,17 +211,17 @@
     right: 7px;
     display: block;
     height: 3px;
-    background-color: $stroke-color;
+    background-color: var(--color-stroke);
   }
 
   &.error {
     input {
-      color: $error-color;
+      color: var(--color-error);
 
       & + .line:after,
       &:focus + .line:after,
       &:not(:placeholder-shown) + .line:after {
-        background-color: $error-color;
+        background-color: var(--color-error);
         left: 0;
         right: 0;
         opacity: 1;
@@ -232,7 +231,7 @@
 
   &.correct {
     input {
-      color: $success-color;
+      color: var(--color-success);
     }
   }
 }
@@ -242,7 +241,7 @@
   font-weight: 700;
 
   .result-score {
-    color: $secondary-color;
+    color: var(--color-secondary);
   }
 
   .result-text {

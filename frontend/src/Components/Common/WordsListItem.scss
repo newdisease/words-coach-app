@@ -1,19 +1,11 @@
-@use "../../Styles/Variables.scss" as *;
-
-$border-color-white: #f4f7ff;
-$border-color-blue: #3b76d1;
-$blue-text-color: #4590ff;
-$grey-dot-color: #deebfe;
-$yellow-dot-color: #ffb11b;
-
 .item-wrapper {
-  background-color: white;
-  border-bottom: 2px solid $border-color-white;
+  background-color: var(--color-white);
+  border-bottom: 2px solid var(--color-border-light);
   height: 65px;
   align-items: center;
   padding: 0 20px;
   position: relative;
-  transition: 0.5s;
+  transition: var(--transition-slow);
 
   &.deleted {
     opacity: 0;
@@ -21,7 +13,7 @@ $yellow-dot-color: #ffb11b;
   }
 
   .item-title {
-    color: $accent-color;
+    color: var(--color-accent);
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 5px;
@@ -29,8 +21,9 @@ $yellow-dot-color: #ffb11b;
     .voice {
       margin-left: 2px;
       vertical-align: middle;
+
       svg {
-        fill: $accent-color;
+        fill: var(--color-accent);
         width: 16px;
         height: 16px;
       }
@@ -38,7 +31,7 @@ $yellow-dot-color: #ffb11b;
   }
 
   .item-content {
-    color: $dark-color;
+    color: var(--color-text-dark);
     font-size: 14px;
     font-weight: 500;
   }
@@ -56,7 +49,7 @@ $yellow-dot-color: #ffb11b;
       margin-right: 5px;
 
       p {
-        color: #202368;
+        color: var(--color-text-navy);
         font-size: 14px;
         font-weight: 500;
         letter-spacing: 7px;
@@ -68,15 +61,15 @@ $yellow-dot-color: #ffb11b;
         .dot {
           height: 5px;
           width: 5px;
-          background-color: $yellow-dot-color;
-          border-radius: 50%;
+          background-color: var(--color-warning);
+          border-radius: var(--radius-round);
 
           &-grey {
-            background-color: $grey-dot-color;
+            background-color: var(--color-dot-muted);
           }
 
           &-blue {
-            background-color: $accent-color;
+            background-color: var(--color-accent);
           }
         }
       }
@@ -85,22 +78,24 @@ $yellow-dot-color: #ffb11b;
 
   &.item-wrapper-blue {
     background-color: transparent;
-    border-bottom: 2px solid $border-color-blue;
+    border-bottom: 2px solid var(--color-border-blue);
 
     .item-title {
-      color: white;
+      color: var(--color-white);
+
       .voice {
         svg {
-          fill: white;
+          fill: var(--color-white);
         }
       }
     }
 
     .item-content {
-      color: $blue-text-color;
+      color: var(--color-word-secondary);
     }
+
     .icon-red svg {
-      fill: $blue-text-color;
+      fill: var(--color-word-secondary);
     }
   }
 }

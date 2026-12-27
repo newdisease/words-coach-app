@@ -1,18 +1,36 @@
-@use "../../Styles/Variables.scss" as *;
+@keyframes slideout {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+@keyframes showalert {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 
 .alert {
   width: calc(100% - 40px);
   margin: auto;
-  box-shadow: 0 7px 15px rgba(0, 0, 0, 0.25);
-  border-radius: 10px;
-  background-color: white;
+  box-shadow: var(--shadow-alert);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
   overflow: hidden;
   position: absolute;
   bottom: 20px;
   left: 20px;
   animation-duration: 0.5s;
   animation-name: showalert;
-  transition: 0.5s;
+  transition: var(--transition-slow);
 
   &.deleted {
     opacity: 0;
@@ -23,42 +41,20 @@
     align-items: center;
     height: 60px;
     padding: 0 20px;
-    color: $dark-color;
+    color: var(--color-text-dark);
   }
 
   .alert--progress {
     span.colorized-line {
       &:before {
-        content: '';
+        content: "";
         display: block;
         height: 4px;
-        background-color: #FFB11B;
+        background-color: var(--color-warning);
         animation-duration: var(--sec);
         animation-iteration-count: 1;
         animation-name: slideout;
       }
     }
-
-    @keyframes slideout {
-      from {
-        width: 100%;
-      }
-      to {
-        width: 0%;
-      }
-    }
-
-    @keyframes showalert {
-      from {
-        opacity: 0;
-        transform: translateX(-100%);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
   }
-
-
 }
