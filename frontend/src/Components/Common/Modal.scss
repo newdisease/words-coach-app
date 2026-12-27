@@ -55,7 +55,7 @@ dialog.modal {
   }
 
   .modal--controls {
-    margin: 24px 0 20px;
+    margin: 30px 0 20px;
 
     & > :only-child {
       margin-inline: auto;
@@ -63,7 +63,7 @@ dialog.modal {
   }
 
   .modal--validation-wrapper {
-    min-height: 24px;
+    min-height: 20px;
     color: var(--color-secondary);
     font-size: 14px;
 
@@ -138,13 +138,6 @@ dialog.modal {
   .collection {
     position: relative;
     margin-bottom: 20px;
-    padding: 4px;
-    border-radius: var(--radius-xs);
-
-    &:has(input:focus-visible) {
-      outline: 2px solid var(--color-secondary);
-      outline-offset: 2px;
-    }
 
     &-checkbox {
       margin-left: 10px;

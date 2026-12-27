@@ -33,7 +33,7 @@ header {
     justify-content: space-between;
     align-items: center;
     height: 100%;
-    padding: 0 12px;
+    padding: 0 20px;
   }
 
   svg {
@@ -61,22 +61,14 @@ header {
 
 a.nav--logo {
   cursor: pointer;
-
-  &:focus-visible {
-    outline: 3px solid var(--color-secondary);
-    outline-offset: 2px;
-    border-radius: var(--radius-xs);
-  }
 }
 
 .nav--logo {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 8px;
+  display: block;
   color: var(--color-white);
   font-weight: 700;
   font-size: 2em;
   text-decoration: none;
+  padding-top: 5px;
   cursor: default;
 }
